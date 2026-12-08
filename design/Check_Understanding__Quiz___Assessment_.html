@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedImaging3D — Check Understanding (MRI Module)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#005763",
+            "on-primary": "#00363e",
+            "background": "#0f131d",
+            "surface-container": "#1b2029",
+            "surface-bright": "#353944",
+            "on-secondary-fixed": "#001a42",
+            "tertiary-fixed": "#71f8e4",
+            "on-error": "#690005",
+            "on-primary-fixed": "#001f25",
+            "dose-warning": "#F43F5E",
+            "on-surface": "#dfe2f0",
+            "surface-dim": "#0f131d",
+            "secondary-fixed": "#d8e2ff",
+            "secondary-container": "#0566d9",
+            "surface-tint": "#2fd9f4",
+            "on-error-container": "#ffdad6",
+            "tertiary": "#6af2de",
+            "surface-container-highest": "#31353f",
+            "outline-variant": "#3c494c",
+            "inverse-on-surface": "#2c303b",
+            "surface-container-high": "#262a34",
+            "outline": "#859397",
+            "on-secondary": "#002e6a",
+            "on-secondary-container": "#e6ecff",
+            "error": "#ffb4ab",
+            "primary-fixed-dim": "#2fd9f4",
+            "dose-caution": "#F59E0B",
+            "on-tertiary-fixed-variant": "#005048",
+            "on-tertiary-fixed": "#00201c",
+            "surface-variant": "#31353f",
+            "primary": "#8aebff",
+            "on-tertiary": "#003731",
+            "tertiary-container": "#47d5c2",
+            "on-primary-fixed-variant": "#004e5a",
+            "tertiary-fixed-dim": "#4fdbc8",
+            "surface": "#0f131d",
+            "primary-container": "#22d3ee",
+            "surface-container-low": "#171c25",
+            "dose-safe": "#10B981",
+            "secondary-fixed-dim": "#adc6ff",
+            "secondary": "#adc6ff",
+            "on-surface-variant": "#bbc9cd",
+            "inverse-primary": "#006877",
+            "surface-container-lowest": "#0a0e17",
+            "on-secondary-fixed-variant": "#004395",
+            "primary-fixed": "#a2eeff",
+            "rf-orange": "#F97316",
+            "error-container": "#93000a",
+            "on-background": "#dfe2f0",
+            "inverse-surface": "#dfe2f0",
+            "glass-surface": "#0F172A",
+            "on-tertiary-container": "#00594f"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "title-md": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-sm": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.85; }
+    }
+    .animate-pulse-slow {
+      animation: pulse-slow 3.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col relative overflow-x-hidden selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Ambient Obsidian & Physics Glow Background -->
+<div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+<div class="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-primary-container/10 blur-3xl"></div>
+<div class="absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-secondary-container/10 blur-3xl"></div>
+</div>
+<!-- Focused Top Assessment Bar -->
+<header class="sticky top-0 z-50 bg-glass-surface/70 backdrop-blur-md shadow-lg">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+<!-- Left: Exit / Module Context & Progress -->
+<div class="flex items-center gap-4">
+<button aria-label="Return to MRI Module" class="flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-high/60 hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-lg">arrow_back</span>
+</button>
+<div>
+<div class="flex items-center gap-2.5">
+<span class="font-headline-sm text-headline-sm text-on-surface">MedImaging3D</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-md text-label-md text-primary">Question 3 of 5 • MRI Module</span>
+</div>
+<!-- Progress Bar -->
+<div class="mt-1.5 w-48 sm:w-64 h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-3/5 rounded-full bg-primary-container transition-all duration-300"></div>
+</div>
+</div>
+</div>
+<!-- Right: CLO/PLO Accreditation Badge & EN/BM Toggle -->
+<div class="flex items-center gap-3">
+<div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high/70 border border-outline-variant/40">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">CLO2 • PLO1: Apply imaging physics principles</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high/70 hover:bg-surface-container-highest border border-outline-variant/40 font-label-md text-label-md text-on-surface transition-all duration-200 active:scale-95 flex items-center gap-1.5" id="lang-toggle" type="button">
+<span class="material-symbols-outlined text-base text-primary">translate</span>
+<span id="lang-label">EN / BM</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Assessment Canvas -->
+<main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+<!-- Mobile CLO/PLO Badge -->
+<div class="flex md:hidden items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high/70 border border-outline-variant/40 self-start">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">CLO2 • PLO1: Apply imaging physics principles</span>
+</div>
+<!-- Focused Central Glassmorphic Quiz Card -->
+<section class="rounded-xl bg-glass-surface/70 backdrop-blur-md border border-outline-variant/30 shadow-xl p-5 sm:p-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+<!-- Left Column: Question Stem & 4 Interactive MCQ Options -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<div>
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-primary-container/15 text-primary font-label-sm text-label-sm mb-3">
+<span class="material-symbols-outlined text-sm">quiz</span>
+<span>Check Understanding • Spin-Echo Weighting</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface">
+              Which TR and TE combination produces a T2-weighted MRI image where cerebrospinal fluid (CSF) appears bright?
+            </h1>
+</div>
+<!-- 4 Interactive MCQ Option Cards -->
+<div aria-label="Answer options" class="flex flex-col gap-3" id="mcq-options" role="radiogroup">
+<!-- Option A -->
+<button class="mcq-option group w-full text-left p-4 rounded-xl bg-surface-container-low/80 hover:bg-surface-container-high/80 border border-outline-variant/40 transition-all duration-200 active:scale-[0.99] flex items-center justify-between gap-4" data-option="A" type="button">
+<div class="flex items-center gap-3.5">
+<span class="option-badge w-8 h-8 rounded-lg bg-surface-container-highest text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center shrink-0">A</span>
+<div>
+<span class="font-body-lg text-body-lg text-on-surface block">Short TR, Short TE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">TR &lt; 800 ms • TE &lt; 30 ms</span>
+</div>
+</div>
+<span class="option-icon material-symbols-outlined text-outline-variant opacity-0 group-hover:opacity-100 transition-opacity">radio_button_unchecked</span>
+</button>
+<!-- Option B (Selected & Correct) -->
+<button aria-checked="true" class="mcq-option group w-full text-left p-4 rounded-xl bg-dose-safe/15 border-2 border-dose-safe shadow-lg transition-all duration-200 active:scale-[0.99] flex items-center justify-between gap-4" data-option="B" type="button">
+<div class="flex items-center gap-3.5">
+<span class="option-badge w-8 h-8 rounded-lg bg-dose-safe text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center shrink-0">B</span>
+<div>
+<span class="font-body-lg text-body-lg text-on-surface font-semibold block">Long TR, Long TE</span>
+<span class="font-label-sm text-label-sm text-dose-safe">TR &gt; 2000 ms • TE &gt; 80 ms</span>
+</div>
+</div>
+<span class="option-icon material-symbols-outlined text-dose-safe" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<!-- Option C -->
+<button class="mcq-option group w-full text-left p-4 rounded-xl bg-surface-container-low/80 hover:bg-surface-container-high/80 border border-outline-variant/40 transition-all duration-200 active:scale-[0.99] flex items-center justify-between gap-4" data-option="C" type="button">
+<div class="flex items-center gap-3.5">
+<span class="option-badge w-8 h-8 rounded-lg bg-surface-container-highest text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center shrink-0">C</span>
+<div>
+<span class="font-body-lg text-body-lg text-on-surface block">Long TR, Short TE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">TR &gt; 2000 ms • TE &lt; 30 ms</span>
+</div>
+</div>
+<span class="option-icon material-symbols-outlined text-outline-variant opacity-0 group-hover:opacity-100 transition-opacity">radio_button_unchecked</span>
+</button>
+<!-- Option D -->
+<button class="mcq-option group w-full text-left p-4 rounded-xl bg-surface-container-low/80 hover:bg-surface-container-high/80 border border-outline-variant/40 transition-all duration-200 active:scale-[0.99] flex items-center justify-between gap-4" data-option="D" type="button">
+<div class="flex items-center gap-3.5">
+<span class="option-badge w-8 h-8 rounded-lg bg-surface-container-highest text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center shrink-0">D</span>
+<div>
+<span class="font-body-lg text-body-lg text-on-surface block">Short TR, Long TE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">TR &lt; 800 ms • TE &gt; 80 ms</span>
+</div>
+</div>
+<span class="option-icon material-symbols-outlined text-outline-variant opacity-0 group-hover:opacity-100 transition-opacity">radio_button_unchecked</span>
+</button>
+</div>
+</div>
+<!-- Right Column: Embedded 3D/2D Animation Snippet Preview -->
+<div class="lg:col-span-5 flex flex-col gap-3">
+<div class="rounded-xl bg-surface-container-lowest/90 border border-outline-variant/40 p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">T1 Recovery vs T2 Decay</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">Educational model</span>
+</div>
+<!-- Interactive Curve Visualization -->
+<div class="relative h-56 w-full rounded-lg bg-background/80 border border-outline-variant/30 p-3 flex flex-col justify-between overflow-hidden">
+<!-- Grid & Axes -->
+<svg aria-label="T1 recovery and T2 decay curves" class="w-full h-full overflow-visible" viewbox="0 0 320 160">
+<!-- Subtle Grid Lines -->
+<line class="text-outline-variant/50" stroke="currentColor" stroke-width="1" x1="28" x2="28" y1="20" y2="140"></line>
+<line class="text-outline-variant/50" stroke="currentColor" stroke-width="1" x1="28" x2="305" y1="140" y2="140"></line>
+<line class="text-outline-variant/20" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="28" x2="305" y1="80" y2="80"></line>
+<!-- T1 Recovery Curve (White Matter / Fat - fast recovery) -->
+<path class="text-rf-orange/80" d="M 28 140 Q 90 35, 295 25" fill="none" stroke="currentColor" stroke-dasharray="5 3" stroke-width="2"></path>
+<!-- T2 Decay Curve (CSF - slow decay, stays bright at Long TE) -->
+<path class="text-primary-container" d="M 28 25 Q 150 40, 295 85" fill="none" stroke="currentColor" stroke-width="3"></path>
+<!-- T2 Decay Curve (Brain Parenchyma - faster decay) -->
+<path class="text-tertiary/70" d="M 28 25 Q 95 110, 295 135" fill="none" stroke="currentColor" stroke-width="2"></path>
+<!-- Long TE Marker Line -->
+<line class="text-dose-safe animate-pulse-slow" id="te-marker" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1.5" x1="225" x2="225" y1="18" y2="140"></line>
+<circle class="text-primary-container" cx="225" cy="64" fill="currentColor" r="4.5"></circle>
+<circle class="text-tertiary" cx="225" cy="126" fill="currentColor" r="4"></circle>
+<!-- Labels -->
+<text class="text-primary font-label-sm text-label-sm" fill="currentColor" font-size="10" x="232" y="58">CSF (Bright)</text>
+<text class="text-dose-safe font-label-sm text-label-sm" fill="currentColor" font-size="10" x="230" y="152">Long TE</text>
+<text class="text-on-surface-variant font-label-sm text-label-sm" fill="currentColor" font-size="9" x="12" y="25">Mxy</text>
+</svg>
+<!-- Legend -->
+<div class="flex flex-wrap items-center gap-3 pt-1 border-t border-outline-variant/20">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">CSF (T2)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tissue (T2)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-rf-orange"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">T1 Recovery</span>
+</div>
+</div>
+</div>
+<!-- Play Snippet Button -->
+<button class="w-full py-2.5 px-4 rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/40 text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all duration-200 active:scale-95" id="play-snippet-btn" type="button">
+<span class="material-symbols-outlined text-primary" id="play-snippet-icon">play_circle</span>
+<span id="play-snippet-text">Play Snippet</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Instant Feedback Panel -->
+<section class="rounded-xl bg-dose-safe/10 backdrop-blur-md border border-dose-safe/40 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg" id="feedback-panel">
+<div class="flex items-start gap-3.5">
+<span class="material-symbols-outlined text-dose-safe text-2xl shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">verified</span>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Correct!</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5" id="feedback-text">
+            Long TR minimizes T1 weighting, while Long TE allows T2 differences between tissues to manifest.
+          </p>
+</div>
+</div>
+<!-- Deep-link Rewatch Button -->
+<button class="shrink-0 px-4 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary-fixed font-label-lg text-label-lg flex items-center gap-2 transition-all duration-200 active:scale-95 shadow-md" type="button">
+<span class="material-symbols-outlined text-lg">replay</span>
+<span>Rewatch this animation (Stage 3, 01:24)</span>
+</button>
+</section>
+<!-- Bottom Navigation -->
+<nav aria-label="Question navigation" class="flex flex-wrap items-center justify-between gap-4 pt-2 pb-4">
+<button class="px-5 py-2.5 rounded-lg bg-glass-surface/70 hover:bg-surface-container-high border border-outline-variant/40 text-on-surface font-label-lg text-label-lg flex items-center gap-2 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-lg">chevron_left</span>
+<span>Previous Question</span>
+</button>
+<div class="flex items-center gap-3">
+<button class="px-5 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/40 text-on-surface font-label-lg text-label-lg transition-all duration-200 active:scale-95" type="button">
+          View Module Summary
+        </button>
+<button class="px-6 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary-fixed font-label-lg text-label-lg flex items-center gap-2 transition-all duration-200 active:scale-95 shadow-lg" type="button">
+<span>Next Question</span>
+<span class="material-symbols-outlined text-lg">chevron_right</span>
+</button>
+</div>
+</nav>
+</main>
+<script>
+    // Interactive MCQ selection
+    const options = document.querySelectorAll('.mcq-option');
+    const feedbackPanel = document.getElementById('feedback-panel');
+    const feedbackText = document.getElementById('feedback-text');
+
+    const feedbackMessages = {
+      A: {
+        correct: false,
+        title: 'Not quite — that produces a T1-weighted image.',
+        text: 'Short TR maximizes T1 contrast, and Short TE minimizes T2 decay, making CSF appear dark.'
+      },
+      B: {
+        correct: true,
+        title: 'Correct!',
+        text: 'Long TR minimizes T1 weighting, while Long TE allows T2 differences between tissues to manifest.'
+      },
+      C: {
+        correct: false,
+        title: 'Not quite — that produces a Proton Density (PD) image.',
+        text: 'Long TR minimizes T1 weighting and Short TE minimizes T2 decay, isolating proton density.'
+      },
+      D: {
+        correct: false,
+        title: 'Not quite — this combination is rarely used clinically.',
+        text: 'Short TR introduces T1 weighting while Long TE reduces overall signal-to-noise ratio.'
+      }
+    };
+
+    options.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.option;
+        options.forEach(o => {
+          o.classList.remove('bg-dose-safe/15', 'border-2', 'border-dose-safe', 'shadow-lg', 'bg-dose-warning/15', 'border-dose-warning');
+          o.classList.add('bg-surface-container-low/80', 'border', 'border-outline-variant/40');
+          o.setAttribute('aria-checked', 'false');
+          const badge = o.querySelector('.option-badge');
+          badge.classList.remove('bg-dose-safe', 'bg-dose-warning', 'text-on-primary-fixed');
+          badge.classList.add('bg-surface-container-highest', 'text-on-surface-variant');
+          const icon = o.querySelector('.option-icon');
+          icon.textContent = 'radio_button_unchecked';
+          icon.classList.remove('text-dose-safe', 'text-dose-warning');
+          icon.classList.add('text-outline-variant', 'opacity-0');
+          icon.style.fontVariationSettings = "'FILL' 0";
+        });
+
+        const isCorrect = selected === 'B';
+        btn.classList.remove('bg-surface-container-low/80', 'border', 'border-outline-variant/40');
+        btn.classList.add(isCorrect ? 'bg-dose-safe/15' : 'bg-dose-warning/15', 'border-2', isCorrect ? 'border-dose-safe' : 'border-dose-warning', 'shadow-lg');
+        btn.setAttribute('aria-checked', 'true');
+
+        const badge = btn.querySelector('.option-badge');
+        badge.classList.remove('bg-surface-container-highest', 'text-on-surface-variant');
+        badge.classList.add(isCorrect ? 'bg-dose-safe' : 'bg-dose-warning', 'text-on-primary-fixed');
+
+        const icon = btn.querySelector('.option-icon');
+        icon.textContent = isCorrect ? 'check_circle' : 'cancel';
+        icon.classList.remove('text-outline-variant', 'opacity-0');
+        icon.classList.add(isCorrect ? 'text-dose-safe' : 'text-dose-warning');
+        icon.style.fontVariationSettings = "'FILL' 1";
+
+        const msg = feedbackMessages[selected];
+        feedbackPanel.querySelector('h2').textContent = msg.title;
+        feedbackText.textContent = msg.text;
+        feedbackPanel.className = `rounded-xl backdrop-blur-md border p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg ${
+          isCorrect ? 'bg-dose-safe/10 border-dose-safe/40' : 'bg-dose-warning/10 border-dose-warning/40'
+        }`;
+        const statusIcon = feedbackPanel.querySelector('.material-symbols-outlined');
+        statusIcon.textContent = isCorrect ? 'verified' : 'info';
+        statusIcon.className = `material-symbols-outlined text-2xl shrink-0 mt-0.5 ${isCorrect ? 'text-dose-safe' : 'text-dose-warning'}`;
+      });
+    });
+
+    // Play Snippet toggle
+    const playBtn = document.getElementById('play-snippet-btn');
+    const playIcon = document.getElementById('play-snippet-icon');
+    const playText = document.getElementById('play-snippet-text');
+    let isPlaying = false;
+
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playIcon.textContent = isPlaying ? 'pause_circle' : 'play_circle';
+      playText.textContent = isPlaying ? 'Pause Snippet' : 'Play Snippet';
+    });
+  </script>
+</body></html>

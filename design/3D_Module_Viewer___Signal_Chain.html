@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedImaging3D — MRI Stage 3: Physics Principle</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#005763",
+            "on-primary": "#00363e",
+            "background": "#0f131d",
+            "surface-container": "#1b2029",
+            "surface-bright": "#353944",
+            "on-secondary-fixed": "#001a42",
+            "tertiary-fixed": "#71f8e4",
+            "on-error": "#690005",
+            "on-primary-fixed": "#001f25",
+            "dose-warning": "#F43F5E",
+            "on-surface": "#dfe2f0",
+            "surface-dim": "#0f131d",
+            "secondary-fixed": "#d8e2ff",
+            "secondary-container": "#0566d9",
+            "surface-tint": "#2fd9f4",
+            "on-error-container": "#ffdad6",
+            "tertiary": "#6af2de",
+            "surface-container-highest": "#31353f",
+            "outline-variant": "#3c494c",
+            "inverse-on-surface": "#2c303b",
+            "surface-container-high": "#262a34",
+            "outline": "#859397",
+            "on-secondary": "#002e6a",
+            "on-secondary-container": "#e6ecff",
+            "error": "#ffb4ab",
+            "primary-fixed-dim": "#2fd9f4",
+            "dose-caution": "#F59E0B",
+            "on-tertiary-fixed-variant": "#005048",
+            "on-tertiary-fixed": "#00201c",
+            "surface-variant": "#31353f",
+            "primary": "#8aebff",
+            "on-tertiary": "#003731",
+            "tertiary-container": "#47d5c2",
+            "on-primary-fixed-variant": "#004e5a",
+            "tertiary-fixed-dim": "#4fdbc8",
+            "surface": "#0f131d",
+            "primary-container": "#22d3ee",
+            "surface-container-low": "#171c25",
+            "dose-safe": "#10B981",
+            "secondary-fixed-dim": "#adc6ff",
+            "secondary": "#adc6ff",
+            "on-surface-variant": "#bbc9cd",
+            "inverse-primary": "#006877",
+            "surface-container-lowest": "#0a0e17",
+            "on-secondary-fixed-variant": "#004395",
+            "primary-fixed": "#a2eeff",
+            "rf-orange": "#F97316",
+            "error-container": "#93000a",
+            "on-background": "#dfe2f0",
+            "inverse-surface": "#dfe2f0",
+            "glass-surface": "#0F172A",
+            "on-tertiary-container": "#00594f"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "title-md": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-sm": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    .animate-pulse-glow {
+      animation: pulse-glow 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col overflow-x-hidden selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Top Navigation Bar (Shared Component: TopNavBar + Module Viewer Breadcrumb & Controls) -->
+<header class="sticky top-0 z-50 w-full bg-glass-surface/70 backdrop-blur-md shadow-lg">
+<div class="flex items-center justify-between w-full px-6 py-3 max-w-full mx-auto gap-4">
+<!-- Left: Brand + Breadcrumb -->
+<div class="flex items-center gap-4 min-w-0">
+<a class="flex items-center gap-2.5 shrink-0 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary-container/20 border border-primary/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">view_in_ar</span>
+</div>
+<span class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">MedImaging3D</span>
+</a>
+<div class="hidden md:flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm truncate">
+<span class="text-outline">/</span>
+<a class="hover:text-on-surface transition-colors" href="#">Modalities</a>
+<span class="text-outline">/</span>
+<a class="hover:text-on-surface transition-colors" href="#">MRI</a>
+<span class="text-outline">/</span>
+<span class="text-primary font-medium truncate">Stage 3: Physics Principle</span>
+</div>
+</div>
+<!-- Right: Educational Model Badge, Accuracy Popover, EN/BM Toggle, Profile -->
+<div class="flex items-center gap-3 shrink-0 relative">
+<!-- Educational Model Badge -->
+<div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high/80 border border-outline-variant/60 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px] text-primary">info</span>
+<span>Educational Model</span>
+</div>
+<!-- How accurate is this? Popover Trigger -->
+<div class="relative">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-glass-surface/70 border border-outline-variant/60 text-on-surface hover:bg-surface-container-high/60 transition-all duration-200 active:scale-95 font-label-sm text-label-sm" id="accuracy-btn" type="button">
+<span class="material-symbols-outlined text-[16px] text-tertiary">verified</span>
+<span class="hidden lg:inline">How accurate is this?</span>
+</button>
+<!-- Popover Content -->
+<div class="hidden absolute right-0 mt-2 w-80 p-4 rounded-xl bg-glass-surface/95 backdrop-blur-xl border border-outline-variant/80 shadow-2xl z-50" id="accuracy-popover">
+<div class="flex items-start justify-between gap-2 mb-2">
+<span class="font-title-md text-title-md text-on-surface">Model Fidelity &amp; Scope</span>
+<button class="text-on-surface-variant hover:text-on-surface" id="accuracy-close" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">
+              This 3D simulation visualizes classical Bloch equation precession at 1.5 T (63.87 MHz) for BMET undergraduate conceptual mastery. Quantum spin states are represented as classical magnetic moment cones.
+            </p>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/40 font-label-sm text-label-sm text-primary">
+<span>UniKL BMI • BMET Curriculum</span>
+<span>v2.4</span>
+</div>
+</div>
+</div>
+<!-- EN / BM Toggle -->
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-high/70 border border-outline-variant/60 text-on-surface hover:border-primary/60 transition-all duration-200 active:scale-95 font-label-md text-label-md" id="lang-toggle" type="button">
+<span class="text-primary font-semibold" id="lang-en">EN</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface-variant" id="lang-bm">BM</span>
+</button>
+<!-- Profile Avatar -->
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-primary/50 flex items-center justify-center text-primary font-label-sm text-label-sm" title="UniKL BMI BMET Student Profile Avatar">
+          BM
+        </div>
+</div>
+</div>
+</header>
+<!-- Main Workspace: 3-Column Split Layout -->
+<main class="flex-1 flex flex-col lg:flex-row w-full max-w-full mx-auto overflow-hidden">
+<!-- Left Rail: 7-Stage Vertical Stepper -->
+<aside class="w-full lg:w-64 shrink-0 bg-glass-surface/70 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-outline-variant/40 flex flex-col justify-between p-4 z-30">
+<div>
+<div class="flex items-center justify-between mb-4 px-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">MRI Module</span>
+<span class="font-label-sm text-label-sm text-primary">3 / 7</span>
+</div>
+<nav aria-label="Module Stages" class="space-y-1">
+<button class="stage-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-on-surface-variant hover:bg-surface-container-high/40 hover:text-on-surface transition-all duration-200" data-stage="1" type="button">
+<span class="w-6 h-6 rounded-full bg-dose-safe/20 text-dose-safe flex items-center justify-center font-label-sm text-label-sm shrink-0">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<span class="font-body-sm text-body-sm truncate">1. Hook</span>
+</button>
+<button class="stage-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-on-surface-variant hover:bg-surface-container-high/40 hover:text-on-surface transition-all duration-200" data-stage="2" type="button">
+<span class="w-6 h-6 rounded-full bg-dose-safe/20 text-dose-safe flex items-center justify-center font-label-sm text-label-sm shrink-0">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<span class="font-body-sm text-body-sm truncate">2. Big Picture</span>
+</button>
+<!-- Active Stage 3 -->
+<button class="stage-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left bg-primary-container/15 border-l-2 border-primary text-primary font-semibold transition-all duration-200" data-stage="3" type="button">
+<span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center font-label-sm text-label-sm shrink-0">3</span>
+<span class="font-body-sm text-body-sm truncate">3. Physics Principle</span>
+</button>
+<button class="stage-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-on-surface-variant hover:bg-surface-container-high/40 hover:text-on-surface transition-all duration-200" data-stage="4" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm shrink-0">4</span>
+<span class="font-body-sm text-body-sm truncate">4. Signal Chain</span>
+</button>
+<button class="stage-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-on-surface-variant hover:bg-surface-container-high/40 hover:text-on-surface transition-all duration-200" data-stage="5" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm shrink-0">5</span>
+<span class="font-body-sm text-body-sm truncate">5. Interactive Lab</span>
+</button>
+<button class="stage-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-on-surface-variant hover:bg-surface-container-high/40 hover:text-on-surface transition-all duration-200" data-stage="6" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm shrink-0">6</span>
+<span class="font-body-sm text-body-sm truncate">6. Artifacts &amp; Safety</span>
+</button>
+<button class="stage-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-on-surface-variant hover:bg-surface-container-high/40 hover:text-on-surface transition-all duration-200" data-stage="7" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm shrink-0">7</span>
+<span class="font-body-sm text-body-sm truncate">7. Check Understanding</span>
+</button>
+</nav>
+</div>
+<!-- Previous / Next Buttons -->
+<div class="mt-6 pt-4 border-t border-outline-variant/40 flex items-center gap-2">
+<button class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-high/60 border border-outline-variant/60 text-on-surface hover:bg-surface-container-highest transition-all duration-200 active:scale-95 font-label-md text-label-md" id="prev-stage" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>Prev</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-primary-container text-on-primary-fixed hover:bg-primary transition-all duration-200 active:scale-95 font-label-md text-label-md font-semibold" id="next-stage" type="button">
+<span>Next</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</aside>
+<!-- Centre (60% width on desktop): Dark 3D WebGL Viewport -->
+<section class="relative w-full lg:w-[60%] min-h-[420px] lg:min-h-[600px] bg-surface-container-lowest flex flex-col justify-between overflow-hidden">
+<!-- 3D WebGL Canvas Backdrop -->
+<img class="absolute inset-0 w-full h-full object-cover opacity-85" data-alt="A dark obsidian 3D WebGL medical engineering visualization of an MRI scanner bore cutaway in a sleek scientific dark glassmorphism interface. Glowing cyan-blue B0 magnetic field lines flow through the central bore, accompanied by pulsing orange RF electromagnetic waves and translucent hydrogen proton spin cones precessing in 3D space. High-contrast studio lighting on deep slate-navy background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFHlQGnh3HpfESkhy06yPHV1js4XzI_q9Jjvo8dsETVRhxnsutBQhhUeRgop8bsTFaomRpbhqrxWSBjktKrRtsMU2GkRoGHuX4dqBXUpEm-TQLbuuvYlU6JGg4ulAPgxYjCxcBuhvHfL48nAP2FyFUNCKfNrzn-bmNuevwkymZmrVWG-kBQUIxDzzxnHEqx100tv-RmjdlnsjJWQvjxDFKpetA6yw0wckwdwf_GdE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-surface-container-lowest/60 pointer-events-none"></div>
+<!-- Top-Left: Persistent Scale Indicator -->
+<div class="relative z-10 flex items-center justify-between p-4 pointer-events-none">
+<div class="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-glass-surface/80 backdrop-blur-md border border-outline-variant/60 shadow-lg">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Scale: Atomic / Proton</span>
+</div>
+<!-- Top-Right: Camera Reset / Orbit Controls -->
+<div class="pointer-events-auto flex items-center gap-1.5 p-1 rounded-xl bg-glass-surface/80 backdrop-blur-md border border-outline-variant/60 shadow-lg">
+<button class="p-1.5 rounded-lg text-primary bg-primary-container/15 hover:bg-primary-container/25 transition-colors" title="Orbit View" type="button">
+<span class="material-symbols-outlined text-[18px]">3d_rotation</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors" title="Zoom In" type="button">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors" title="Zoom Out" type="button">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors" title="Reset Camera" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+</button>
+</div>
+</div>
+<!-- Interactive 3D Hotspots -->
+<div class="relative z-10 flex-1 w-full">
+<!-- Hotspot 1: Main Magnet B0 -->
+<button class="hotspot-btn absolute top-[28%] left-[26%] -translate-x-1/2 -translate-y-1/2 group flex items-center gap-2 px-3 py-1.5 rounded-full bg-glass-surface/85 backdrop-blur-md border border-primary/70 text-primary shadow-lg hover:scale-105 transition-all" data-hotspot="b0" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse-glow"></span>
+<span class="font-label-sm text-label-sm whitespace-nowrap">Main Magnet B0</span>
+</button>
+<!-- Hotspot 2: RF Coil -->
+<button class="hotspot-btn absolute top-[52%] left-[54%] -translate-x-1/2 -translate-y-1/2 group flex items-center gap-2 px-3 py-1.5 rounded-full bg-glass-surface/85 backdrop-blur-md border border-rf-orange/70 text-rf-orange shadow-lg hover:scale-105 transition-all" data-hotspot="rf" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-rf-orange animate-pulse-glow"></span>
+<span class="font-label-sm text-label-sm whitespace-nowrap">RF Coil</span>
+</button>
+<!-- Hotspot 3: Gradient Coils -->
+<button class="hotspot-btn absolute top-[68%] left-[34%] -translate-x-1/2 -translate-y-1/2 group flex items-center gap-2 px-3 py-1.5 rounded-full bg-glass-surface/85 backdrop-blur-md border border-tertiary/70 text-tertiary shadow-lg hover:scale-105 transition-all" data-hotspot="grad" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary animate-pulse-glow"></span>
+<span class="font-label-sm text-label-sm whitespace-nowrap">Gradient Coils</span>
+</button>
+<!-- Hotspot Info Callout -->
+<div class="hidden absolute bottom-4 left-4 max-w-xs p-3.5 rounded-xl bg-glass-surface/90 backdrop-blur-xl border border-outline-variant/80 shadow-2xl" id="hotspot-card">
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="font-title-md text-title-md text-primary" id="hotspot-title">Main Magnet B0</span>
+<button class="text-on-surface-variant hover:text-on-surface" id="hotspot-close" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="hotspot-desc">
+            Superconducting niobium-titanium coils cooled by liquid helium generate a uniform 1.5 T static magnetic field along the z-axis.
+          </p>
+</div>
+</div>
+<!-- Bottom-Left Legend Strip -->
+<div class="relative z-10 px-4 pb-3 flex flex-wrap items-center gap-3 pointer-events-none">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-glass-surface/75 backdrop-blur-sm border border-outline-variant/40 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span>B0 = 1.5 T</span>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-glass-surface/75 backdrop-blur-sm border border-outline-variant/40 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-rf-orange"></span>
+<span>RF = 63.87 MHz</span>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-glass-surface/75 backdrop-blur-sm border border-outline-variant/40 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span>¹H Protons</span>
+</div>
+</div>
+</section>
+<!-- Right Panel: 2D Brain Slice & T1/T2 Curves + Plain-Language Explanation + Collapsible AI Tutor -->
+<aside class="w-full lg:flex-1 bg-surface-container-low/90 border-t lg:border-t-0 lg:border-l border-outline-variant/40 flex flex-col justify-between overflow-y-auto">
+<div class="p-4 space-y-4">
+<!-- Top Pane: Synchronised 2D Brain Slice & T1/T2 Relaxation Curves -->
+<div class="rounded-xl bg-glass-surface/70 backdrop-blur-md border border-outline-variant/60 p-3.5 shadow-lg">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">2D Diagnostic Output</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">Synced</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<!-- 2D Brain Slice -->
+<div class="relative rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant/40 aspect-square">
+<img class="w-full h-full object-cover" data-alt="A crisp axial 2D T1-weighted MRI brain slice diagnostic image on a pure obsidian black background, showing high-contrast gray and white matter structures with subtle cyan-tinted measurement markers, styled for a dark glassmorphism medical imaging educational interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCM9pIw3K4r2AUgwuEB61A-hbFMCDUicM0NN78o6Q8yUN1it7fcGFsBHrsRe7AmqJunWuDYQzqibA5fu7rLkWx5vlcLQuKNw_SzT62iNiYBo7pjyUCzKY2MkQ-9bAzlmKDk9rZSX4-fmhUfnbX0_zQut5lEo0AsCUT0tdNlHaSJppzc64_7X88LVyVuY9Q9VoU4NduBhgTF1yXW-GUs007sjvrCPd-aE5XgPZXo2-I"/>
+<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-glass-surface/80 font-label-sm text-label-sm text-on-surface">Axial T1</span>
+</div>
+<!-- T1 / T2 Relaxation Curves -->
+<div class="rounded-lg bg-surface-container-lowest border border-outline-variant/40 p-2.5 flex flex-col justify-between">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-primary">T1</span>
+<span class="text-rf-orange">T2</span>
+</div>
+<!-- Visual Curve Bars -->
+<div class="flex-1 flex items-end gap-1.5 py-2">
+<div class="flex-1 bg-primary-container/30 rounded-t h-[35%] border-t-2 border-primary"></div>
+<div class="flex-1 bg-primary-container/40 rounded-t h-[58%] border-t-2 border-primary"></div>
+<div class="flex-1 bg-primary-container/50 rounded-t h-[76%] border-t-2 border-primary"></div>
+<div class="flex-1 bg-primary-container/60 rounded-t h-[90%] border-t-2 border-primary"></div>
+<div class="flex-1 bg-rf-orange/50 rounded-t h-[82%] border-t-2 border-rf-orange"></div>
+<div class="flex-1 bg-rf-orange/40 rounded-t h-[54%] border-t-2 border-rf-orange"></div>
+<div class="flex-1 bg-rf-orange/30 rounded-t h-[30%] border-t-2 border-rf-orange"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>0 ms</span>
+<span>1000 ms</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Middle Pane: Plain-Language Explanation -->
+<div class="rounded-xl bg-glass-surface/70 backdrop-blur-md border border-outline-variant/60 p-4 shadow-lg">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-[18px] text-primary">menu_book</span>
+<h2 class="font-title-md text-title-md text-on-surface">Physics Principle</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Protons align with B0 and precess at the Larmor frequency (ω₀ = γB₀). When an RF pulse matching this frequency is applied, net magnetization tips into the transverse plane, inducing a measurable MR signal.
+          </p>
+</div>
+</div>
+<!-- Bottom Pane: Collapsible AI Tutor Drawer -->
+<div class="border-t border-outline-variant/50 bg-glass-surface/85 backdrop-blur-xl">
+<button class="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-surface-container-high/40 transition-colors" id="tutor-toggle" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">smart_toy</span>
+<span class="font-title-md text-title-md text-on-surface">AI Tutor</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200" id="tutor-chevron">expand_less</span>
+</button>
+<div class="px-4 pb-4 space-y-3" id="tutor-body">
+<!-- Explain like I'm Year 1 / Year 4 Toggle -->
+<div class="flex items-center justify-between gap-2 p-1 rounded-lg bg-surface-container-lowest border border-outline-variant/50">
+<button class="flex-1 py-1.5 px-2 rounded-md bg-primary-container text-on-primary-fixed font-label-sm text-label-sm font-semibold transition-all" id="level-y1" type="button">
+              Explain like I'm Year 1
+            </button>
+<button class="flex-1 py-1.5 px-2 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" id="level-y4" type="button">
+              Year 4
+            </button>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-lowest/80 border border-outline-variant/40 font-body-sm text-body-sm text-on-surface-variant" id="tutor-response">
+            Think of hydrogen protons like tiny spinning tops. Inside the strong B0 magnet, they wobble at a specific rhythm—like tuning a radio to 63.87 MHz.
+          </div>
+<p class="font-label-sm text-label-sm text-outline flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]">info</span>
+<span>Educational AI assistant — verify with BMET lecture notes.</span>
+</p>
+</div>
+</div>
+</aside>
+</main>
+<!-- Bottom Control Bar: Timeline Player & Layer Toggles -->
+<footer class="sticky bottom-0 z-40 w-full bg-glass-surface/85 backdrop-blur-xl border-t border-outline-variant/50 px-6 py-3">
+<div class="flex flex-col md:flex-row items-center justify-between gap-4 max-w-full mx-auto">
+<!-- Left: Play/Pause, Scrub Bar with Chapter Markers, Speed Selector -->
+<div class="flex items-center gap-3 w-full md:w-1/2">
+<button class="w-9 h-9 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center hover:bg-primary transition-all active:scale-95 shrink-0" id="play-pause-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="play-icon">play_arrow</span>
+</button>
+<div class="flex-1 flex flex-col gap-1">
+<div class="relative flex items-center">
+<input class="w-full h-1.5 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary-container" id="timeline-scrub" max="100" min="0" type="range" value="38"/>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>00:19</span>
+<span class="text-primary">Stage 3: Larmor Precession</span>
+<span>00:50</span>
+</div>
+</div>
+<!-- Speed Selector -->
+<div class="flex items-center gap-1 bg-surface-container-lowest p-1 rounded-lg border border-outline-variant/50 shrink-0">
+<button class="speed-btn px-2 py-0.5 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" type="button">0.25x</button>
+<button class="speed-btn px-2 py-0.5 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" type="button">0.5x</button>
+<button class="speed-btn px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-container text-on-primary-fixed font-semibold" type="button">1x</button>
+<button class="speed-btn px-2 py-0.5 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" type="button">2x</button>
+</div>
+</div>
+<!-- Right: Layer Toggles -->
+<div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+<button class="layer-toggle flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high/80 border border-primary/50 text-on-surface font-label-sm text-label-sm transition-all" type="button">
+<span class="w-2 h-2 rounded-full bg-on-surface-variant"></span>
+<span>Bore Shell</span>
+</button>
+<button class="layer-toggle flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container/20 border border-primary text-primary font-label-sm text-label-sm transition-all" type="button">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span>B0 Field Lines</span>
+</button>
+<button class="layer-toggle flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rf-orange/15 border border-rf-orange/70 text-rf-orange font-label-sm text-label-sm transition-all" type="button">
+<span class="w-2 h-2 rounded-full bg-rf-orange"></span>
+<span>RF Waves</span>
+</button>
+<button class="layer-toggle flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-tertiary/15 border border-tertiary/70 text-tertiary font-label-sm text-label-sm transition-all" type="button">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span>Protons</span>
+</button>
+</div>
+</div>
+</footer>
+<script>
+    // Accuracy Popover
+    const accBtn = document.getElementById('accuracy-btn');
+    const accPop = document.getElementById('accuracy-popover');
+    const accClose = document.getElementById('accuracy-close');
+    accBtn.addEventListener('click', () => accPop.classList.toggle('hidden'));
+    accClose.addEventListener('click', () => accPop.classList.add('hidden'));
+
+    // EN / BM Language Toggle
+    const langToggle = document.getElementById('lang-toggle');
+    const langEn = document.getElementById('lang-en');
+    const langBm = document.getElementById('lang-bm');
+    let isBM = false;
+    langToggle.addEventListener('click', () => {
+      isBM = !isBM;
+      langEn.className = isBM ? 'text-on-surface-variant' : 'text-primary font-semibold';
+      langBm.className = isBM ? 'text-primary font-semibold' : 'text-on-surface-variant';
+    });
+
+    // 3D Hotspots
+    const hotspotData = {
+      b0: {
+        title: 'Main Magnet B0',
+        desc: 'Superconducting niobium-titanium coils cooled by liquid helium generate a uniform 1.5 T static magnetic field along the z-axis.'
+      },
+      rf: {
+        title: 'RF Coil',
+        desc: 'Transmits 63.87 MHz radiofrequency pulses perpendicular to B0 to tip net magnetization into the transverse xy-plane.'
+      },
+      grad: {
+        title: 'Gradient Coils',
+        desc: 'X, Y, and Z gradient coils slightly vary the magnetic field strength across space to encode slice position and phase.'
+      }
+    };
+    const hotspotCard = document.getElementById('hotspot-card');
+    const hotspotTitle = document.getElementById('hotspot-title');
+    const hotspotDesc = document.getElementById('hotspot-desc');
+    document.querySelectorAll('.hotspot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const data = hotspotData[btn.dataset.hotspot];
+        hotspotTitle.textContent = data.title;
+        hotspotDesc.textContent = data.desc;
+        hotspotCard.classList.remove('hidden');
+      });
+    });
+    document.getElementById('hotspot-close').addEventListener('click', () => {
+      hotspotCard.classList.add('hidden');
+    });
+
+    // AI Tutor Drawer & Level Toggle
+    const tutorToggle = document.getElementById('tutor-toggle');
+    const tutorBody = document.getElementById('tutor-body');
+    const tutorChevron = document.getElementById('tutor-chevron');
+    tutorToggle.addEventListener('click', () => {
+      tutorBody.classList.toggle('hidden');
+      tutorChevron.style.transform = tutorBody.classList.contains('hidden') ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+
+    const levelY1 = document.getElementById('level-y1');
+    const levelY4 = document.getElementById('level-y4');
+    const tutorResp = document.getElementById('tutor-response');
+    levelY1.addEventListener('click', () => {
+      levelY1.className = 'flex-1 py-1.5 px-2 rounded-md bg-primary-container text-on-primary-fixed font-label-sm text-label-sm font-semibold transition-all';
+      levelY4.className = 'flex-1 py-1.5 px-2 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all';
+      tutorResp.textContent = 'Think of hydrogen protons like tiny spinning tops. Inside the strong B0 magnet, they wobble at a specific rhythm—like tuning a radio to 63.87 MHz.';
+    });
+    levelY4.addEventListener('click', () => {
+      levelY4.className = 'flex-1 py-1.5 px-2 rounded-md bg-primary-container text-on-primary-fixed font-label-sm text-label-sm font-semibold transition-all';
+      levelY1.className = 'flex-1 py-1.5 px-2 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all';
+      tutorResp.textContent = 'At 1.5 T, the gyromagnetic ratio γ = 42.58 MHz/T yields a Larmor frequency of 63.87 MHz. On-resonance B1 RF excitation rotates M0 by flip angle α = γB1τ.';
+    });
+
+    // Play/Pause & Speed Selector
+    const playBtn = document.getElementById('play-pause-btn');
+    const playIcon = document.getElementById('play-icon');
+    let playing = false;
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playIcon.textContent = playing ? 'pause' : 'play_arrow';
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.className = 'speed-btn px-2 py-0.5 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface';
+        });
+        btn.className = 'speed-btn px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-container text-on-primary-fixed font-semibold';
+      });
+    });
+
+    // Layer Toggles
+    document.querySelectorAll('.layer-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('opacity-45');
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedImaging3D — MRI Interactive Parameter Lab</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#005763",
+            "on-primary": "#00363e",
+            "background": "#0f131d",
+            "surface-container": "#1b2029",
+            "surface-bright": "#353944",
+            "on-secondary-fixed": "#001a42",
+            "tertiary-fixed": "#71f8e4",
+            "on-error": "#690005",
+            "on-primary-fixed": "#001f25",
+            "dose-warning": "#F43F5E",
+            "on-surface": "#dfe2f0",
+            "surface-dim": "#0f131d",
+            "secondary-fixed": "#d8e2ff",
+            "secondary-container": "#0566d9",
+            "surface-tint": "#2fd9f4",
+            "on-error-container": "#ffdad6",
+            "tertiary": "#6af2de",
+            "surface-container-highest": "#31353f",
+            "outline-variant": "#3c494c",
+            "inverse-on-surface": "#2c303b",
+            "surface-container-high": "#262a34",
+            "outline": "#859397",
+            "on-secondary": "#002e6a",
+            "on-secondary-container": "#e6ecff",
+            "error": "#ffb4ab",
+            "primary-fixed-dim": "#2fd9f4",
+            "dose-caution": "#F59E0B",
+            "on-tertiary-fixed-variant": "#005048",
+            "on-tertiary-fixed": "#00201c",
+            "surface-variant": "#31353f",
+            "primary": "#8aebff",
+            "on-tertiary": "#003731",
+            "tertiary-container": "#47d5c2",
+            "on-primary-fixed-variant": "#004e5a",
+            "tertiary-fixed-dim": "#4fdbc8",
+            "surface": "#0f131d",
+            "primary-container": "#22d3ee",
+            "surface-container-low": "#171c25",
+            "dose-safe": "#10B981",
+            "secondary-fixed-dim": "#adc6ff",
+            "secondary": "#adc6ff",
+            "on-surface-variant": "#bbc9cd",
+            "inverse-primary": "#006877",
+            "surface-container-lowest": "#0a0e17",
+            "on-secondary-fixed-variant": "#004395",
+            "primary-fixed": "#a2eeff",
+            "rf-orange": "#F97316",
+            "error-container": "#93000a",
+            "on-background": "#dfe2f0",
+            "inverse-surface": "#dfe2f0",
+            "glass-surface": "#0F172A",
+            "on-tertiary-container": "#00594f"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "title-md": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-sm": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @keyframes spinPrecess {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+    .precess-ring {
+      animation: spinPrecess 3.2s linear infinite;
+      transform-style: preserve-3d;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(60, 73, 76, 0.6);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #22d3ee;
+      border: 2px solid #0f131d;
+      margin-top: -6px;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar (Web) -->
+<header class="sticky top-0 z-50 w-full bg-glass-surface/70 dark:bg-glass-surface/70 backdrop-blur-md shadow-lg dark:shadow-lg">
+<div class="flex items-center justify-between w-full px-6 py-3 max-w-7xl mx-auto">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary-container/20 border border-primary/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-lg">radiology</span>
+</div>
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface font-bold tracking-tight">MedImaging3D</span>
+</a>
+<div class="hidden md:flex items-center bg-surface-container-lowest/70 border border-outline-variant/40 rounded-full px-3 py-1.5 w-56">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mr-2">search</span>
+<input class="bg-transparent border-none p-0 text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:ring-0 w-full" placeholder="Search parameters..." type="text"/>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 px-2 py-1 rounded-lg transition-all duration-200 active:scale-95" href="#">Dashboard</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 px-2 py-1 rounded-lg transition-all duration-200 active:scale-95" href="#">Modalities</a>
+<a class="font-label-md text-label-md text-primary dark:text-primary border-b-2 border-primary pb-1 font-semibold transition-all duration-200 active:scale-95" href="#">Parameter Lab</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 px-2 py-1 rounded-lg transition-all duration-200 active:scale-95" href="#">Assessments</a>
+</nav>
+<div class="flex items-center gap-3">
+<button class="px-3 py-1.5 rounded-full bg-surface-container-high/70 border border-outline-variant/40 font-label-md text-label-md text-primary hover:bg-surface-container-highest transition-all duration-200 active:scale-95" id="langToggleTop">EN / BM</button>
+<button aria-label="notifications" class="p-2 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-all duration-200 active:scale-95">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button aria-label="help" class="p-2 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-all duration-200 active:scale-95">
+<span class="material-symbols-outlined">help</span>
+</button>
+<img class="w-8 h-8 rounded-full object-cover border border-primary/40" data-alt="Portrait of a Malaysian biomedical engineering technology student at UniKL BMI wearing a dark navy lab coat in a modern dark glassmorphism medical imaging laboratory, soft cyan rim lighting, clean minimalist scientific aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZpyNUOHEAam_x9fqqQc-NomV-GzIMB6RPlbcffEfZvxVm5JScRAERh24mbbqkOdTEuQt69fbrwlCniw3edWjCGdAcqCoC0XD9_6iXdTDwq_eX2hLFvftL8k5ICRFeNYh_yosz80SQe8zo9MckMiS58gvM7Om8Rvpef2yeg5LZ0lF_H9ab4vINXLjnF53pj_3Jc1KqR5Ss4wfCOtuCYlQzwF6X5KY2WbNtl6ei4-M"/>
+</div>
+</div>
+</header>
+<div class="flex flex-1 max-w-7xl w-full mx-auto">
+<!-- SideNavBar (Collapsible Rail) -->
+<aside class="hidden lg:flex flex-col justify-between w-64 px-4 py-6 z-40 bg-glass-surface/70 dark:bg-glass-surface/70 backdrop-blur-md shadow-xl dark:shadow-xl shrink-0">
+<div class="space-y-6">
+<div class="flex items-center gap-3 px-2">
+<img class="w-10 h-10 rounded-full object-cover border border-primary/40" data-alt="Avatar of a UniKL BMI BMET student in a dark scientific interface, subtle cyan and slate-navy tones, clean minimalist portrait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBB8Fl8YPA_G3PL8DbZtDKS6HSsliEG2OWtu8GVlf27P-l48W50oIZ_YfcLm-a8FfI6Dqk1OwsnDZsH9_dqbMxJO07PNfieVZ2g5_CEhs-luVCwHsFH7-W2-xXh6i4KxZiM6UjMaJvHYdgKj9QgcDZaMDKyiTg7TgsZi8yQg8cDpqUcc4K4uGxKyzCHw7vch5ELNg4_mm9k4AyCZJLx3v7C2v8cdi3eb2Mds_0xazM"/>
+<div>
+<p class="font-headline-sm text-headline-sm text-on-surface dark:text-on-surface">MedImaging3D</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">UniKL BMI • BMET</p>
+</div>
+</div>
+<nav class="space-y-1.5">
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:bg-surface-container-high/40 dark:hover:bg-surface-container-high/40 hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:bg-surface-container-high/40 dark:hover:bg-surface-container-high/40 hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined">view_in_ar</span>
+<span class="font-label-md text-label-md">3D Viewer</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-primary dark:text-primary border-l-2 border-primary pl-3 font-semibold bg-primary-container/10 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined">tune</span>
+<span class="font-label-md text-label-md">Parameter Lab</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:bg-surface-container-high/40 dark:hover:bg-surface-container-high/40 hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined">quiz</span>
+<span class="font-label-md text-label-md">Quiz &amp; CLO</span>
+</a>
+</nav>
+</div>
+<div class="space-y-1.5 pt-4 border-t border-outline-variant/30">
+<button class="w-full flex items-center gap-3 py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:bg-surface-container-high/40 dark:hover:bg-surface-container-high/40 hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-95" id="langToggleSide">
+<span class="material-symbols-outlined">translate</span>
+<span class="font-label-md text-label-md">Language: EN/BM</span>
+</button>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:bg-surface-container-high/40 dark:hover:bg-surface-container-high/40 hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Lab Workspace -->
+<main class="flex-1 p-4 md:p-6 space-y-6 overflow-x-hidden">
+<!-- Lab Module Top Bar -->
+<section class="bg-glass-surface/70 backdrop-blur-md border border-outline-variant/40 rounded-xl p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+<div class="flex flex-wrap items-center gap-3">
+<h1 class="font-headline-md text-headline-md text-on-surface">MRI Interactive Parameter Lab</h1>
+<span class="px-3 py-1 rounded-full bg-primary-container/15 border border-primary/40 font-label-sm text-label-sm text-primary">Educational Model</span>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="px-4 py-2 rounded-lg bg-surface-container-high/70 border border-outline-variant/50 font-label-md text-label-md text-on-surface hover:bg-surface-container-highest transition-all duration-200 active:scale-95 flex items-center gap-2" id="resetBtn">
+<span class="material-symbols-outlined text-base">restart_alt</span>
+<span>Reset to Default</span>
+</button>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold hover:bg-primary transition-all duration-200 active:scale-95 flex items-center gap-2" id="optimalBtn">
+<span class="material-symbols-outlined text-base">auto_awesome</span>
+<span>Show Optimal Setting</span>
+</button>
+</div>
+</section>
+<!-- Split-Screen Main Area: 3D Physical Process (Left) & 2D Simulated Brain Slice (Right) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+<!-- Left: 3D Physical Process -->
+<div class="lg:col-span-6 bg-glass-surface/70 backdrop-blur-md border border-outline-variant/40 rounded-xl p-5 flex flex-col justify-between min-h-[360px] relative overflow-hidden">
+<div class="flex items-center justify-between z-10">
+<div>
+<p class="font-label-sm text-label-sm text-primary uppercase">3D Physical Mechanism</p>
+<h2 class="font-title-md text-title-md text-on-surface">Proton Precession &amp; RF Flip Angle</h2>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">B₀ = 1.5 T</span>
+</div>
+</div>
+<!-- Interactive 3D-style Vector & Precession Visualization -->
+<div class="relative flex-1 flex items-center justify-center my-4">
+<div class="relative w-56 h-56 flex items-center justify-center">
+<!-- B0 Vertical Axis -->
+<div class="absolute inset-y-2 w-0.5 bg-outline-variant/60"></div>
+<span class="absolute top-0 font-label-sm text-label-sm text-on-surface-variant">B₀ (+Z)</span>
+<!-- Transverse XY Plane -->
+<div class="absolute inset-x-2 h-0.5 bg-outline-variant/60"></div>
+<span class="absolute right-0 top-1/2 -translate-y-5 font-label-sm text-label-sm text-tertiary">M_xy</span>
+<!-- Precession Cone Ring -->
+<div class="w-40 h-40 rounded-full border border-dashed border-primary/40 precess-ring flex items-center justify-center">
+<div class="w-28 h-28 rounded-full border border-rf-orange/30"></div>
+</div>
+<!-- Flip Angle Vector -->
+<div class="absolute bottom-1/2 left-1/2 w-1 h-24 bg-gradient-to-t from-rf-orange to-primary origin-bottom rounded-full transition-transform duration-200" id="flipVector" style="transform: translateX(-50%) rotate(45deg);">
+<div class="w-3 h-3 rounded-full bg-primary -ml-1 -mt-1 shadow-lg"></div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 pt-3 border-t border-outline-variant/30 z-10">
+<div class="bg-surface-container-lowest/70 rounded-lg p-2.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Flip Angle (α)</p>
+<p class="font-label-lg text-label-lg text-rf-orange" id="readoutFlip">90°</p>
+</div>
+<div class="bg-surface-container-lowest/70 rounded-lg p-2.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">M_xy Signal</p>
+<p class="font-label-lg text-label-lg text-primary" id="readoutMxy">100%</p>
+</div>
+<div class="bg-surface-container-lowest/70 rounded-lg p-2.5">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Scan Time</p>
+<p class="font-label-lg text-label-lg text-tertiary" id="readoutTime">2m 45s</p>
+</div>
+</div>
+</div>
+<!-- Right: Real-Time 2D Simulated Brain Slice -->
+<div class="lg:col-span-6 bg-glass-surface/70 backdrop-blur-md border border-outline-variant/40 rounded-xl p-5 flex flex-col justify-between min-h-[360px]">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+<div>
+<p class="font-label-sm text-label-sm text-tertiary">Real-Time 2D Output</p>
+<h2 class="font-title-md text-title-md text-on-surface">Axial Brain MRI Slice</h2>
+</div>
+<div class="px-3 py-1 rounded-full bg-tertiary-container/20 border border-tertiary/40 font-label-md text-label-md text-tertiary" id="contrastBadge">
+              T2-Weighted
+            </div>
+</div>
+<!-- Brain Slice Viewport -->
+<div class="relative flex-1 rounded-xl bg-surface-container-lowest border border-outline-variant/40 overflow-hidden flex items-center justify-center min-h-[220px]">
+<img class="w-56 h-56 object-contain transition-all duration-200" data-alt="High-contrast axial T2-weighted MRI brain slice showing bright cerebrospinal fluid in the ventricles, clear grey and white matter differentiation, centered on a pure obsidian black background for a dark glassmorphism medical imaging lab." id="brainSliceImg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOFBF1FMrC256DkS8SOaSXvCkaAdLQUN701rlBWsEUTVh-PF5NADMZu0_ndbl_61rDxTOv1lcRtNirP6YNM_ABvZu3sEMCNHMmzlK6n7T_SzL0pHYnV9Yb1lnmVIGrVZ_V2SvE5DMNCZlhyNP0fLXaZw7xtjeKjWD-_dbPgJI2-tsrfGh7a1KfUMbTi6eDdz0cGTulx9AumqqNP1Z6oe5v_cnLhRq_GTzFeSLh17Q"/>
+<!-- Artifact Overlays -->
+<div class="hidden absolute inset-0 pointer-events-none border-x-4 border-dose-caution/60 bg-gradient-to-r from-dose-caution/15 via-transparent to-dose-caution/15" id="aliasOverlay"></div>
+<div class="hidden absolute top-1/3 right-1/3 w-10 h-10 rounded-full bg-surface-container-lowest border-2 border-dose-warning/80 shadow-xl pointer-events-none" id="metalOverlay"></div>
+</div>
+<!-- SNR / CNR / Dose Educational Meter -->
+<div class="mt-4 pt-3 border-t border-outline-variant/30 space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SNR / CNR / SAR Educational Meter</span>
+<span class="font-label-sm text-label-sm text-dose-safe" id="meterStatus">Optimal Balance</span>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<div class="h-2 rounded-full bg-dose-safe/80"></div>
+<div class="h-2 rounded-full bg-dose-caution/40" id="meterBarMid"></div>
+<div class="h-2 rounded-full bg-dose-warning/20" id="meterBarHigh"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Control Panel & Artifact Simulator -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+<!-- Glassmorphic Sliders -->
+<div class="lg:col-span-7 bg-glass-surface/70 backdrop-blur-md border border-outline-variant/40 rounded-xl p-5 space-y-5">
+<h3 class="font-title-md text-title-md text-on-surface">Acquisition Parameters</h3>
+<!-- TR Slider -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 group relative">
+<label class="font-label-md text-label-md text-on-surface" for="trSlider">TR (Repetition Time)</label>
+<span class="material-symbols-outlined text-sm text-on-surface-variant cursor-help" title="Controls T1 recovery. Long TR (&gt;2000 ms) minimizes T1 weighting and increases scan time.">info</span>
+</div>
+<span class="font-label-md text-label-md text-primary" id="trVal">3200 ms</span>
+</div>
+<input class="w-full" id="trSlider" max="5000" min="100" step="50" type="range" value="3200"/>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Controls T1 relaxation &amp; total scan duration.</p>
+</div>
+<!-- TE Slider -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="teSlider">TE (Echo Time)</label>
+<span class="material-symbols-outlined text-sm text-on-surface-variant cursor-help" title="Controls T2 decay. Long TE (&gt;80 ms) maximizes T2 contrast (bright CSF) but lowers SNR.">info</span>
+</div>
+<span class="font-label-md text-label-md text-primary" id="teVal">95 ms</span>
+</div>
+<input class="w-full" id="teSlider" max="150" min="10" step="5" type="range" value="95"/>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Controls T2 decay &amp; signal-to-noise ratio (SNR).</p>
+</div>
+<!-- Flip Angle Slider -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<label class="font-label-md text-label-md text-on-surface" for="flipSlider">Flip Angle (α)</label>
+<span class="material-symbols-outlined text-sm text-on-surface-variant cursor-help" title="Determines transverse magnetization (M_xy). 90° maximizes spin-echo signal; smaller angles speed up GRE.">info</span>
+</div>
+<span class="font-label-md text-label-md text-rf-orange" id="flipVal">90°</span>
+</div>
+<input class="w-full" id="flipSlider" max="90" min="10" step="5" type="range" value="90"/>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Adjusts RF excitation angle &amp; SAR deposition.</p>
+</div>
+</div>
+<!-- Artifact Simulator -->
+<div class="lg:col-span-5 bg-glass-surface/70 backdrop-blur-md border border-outline-variant/40 rounded-xl p-5 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md text-on-surface">Artifact Simulator</h3>
+<span class="material-symbols-outlined text-dose-caution">warning</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Toggle common clinical MRI artifacts to observe their 2D image degradation.</p>
+<div class="space-y-3 pt-1">
+<label class="flex items-center justify-between p-3 rounded-lg bg-surface-container-lowest/70 border border-outline-variant/30 cursor-pointer hover:border-primary/40 transition-colors">
+<span class="font-label-md text-label-md text-on-surface">Motion Artifact</span>
+<input class="rounded bg-surface-container-high border-outline text-primary-container focus:ring-primary-container" id="toggleMotion" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-3 rounded-lg bg-surface-container-lowest/70 border border-outline-variant/30 cursor-pointer hover:border-primary/40 transition-colors">
+<span class="font-label-md text-label-md text-on-surface">Aliasing (Wrap-around)</span>
+<input class="rounded bg-surface-container-high border-outline text-primary-container focus:ring-primary-container" id="toggleAlias" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-3 rounded-lg bg-surface-container-lowest/70 border border-outline-variant/30 cursor-pointer hover:border-primary/40 transition-colors">
+<span class="font-label-md text-label-md text-on-surface">Metal Susceptibility</span>
+<input class="rounded bg-surface-container-high border-outline text-primary-container focus:ring-primary-container" id="toggleMetal" type="checkbox"/>
+</label>
+</div>
+</div>
+</section>
+<!-- Highlighted Challenge Mode Glass Card -->
+<section class="bg-glass-surface/70 backdrop-blur-md border border-primary/40 rounded-xl p-5 shadow-lg space-y-4">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">emoji_events</span>
+<span class="font-label-sm text-label-sm text-primary uppercase">Challenge Mode • CLO 3</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface">Challenge: Achieve T2-weighted contrast (CSF bright, grey matter &gt; white matter) while keeping scan time under 3 minutes</p>
+</div>
+<button class="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold hover:bg-primary transition-all duration-200 active:scale-95 shrink-0" id="submitChallengeBtn">
+            Submit Setting
+          </button>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Live Accuracy Score</span>
+<span class="font-label-md text-label-md text-dose-safe" id="challengeScoreText">94% Match</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-300" id="challengeProgressBar" style="width: 94%;"></div>
+</div>
+<p class="font-body-sm text-body-sm text-tertiary hidden" id="challengeFeedback"></p>
+</div>
+</section>
+</main>
+</div>
+<script>
+    const trSlider = document.getElementById('trSlider');
+    const teSlider = document.getElementById('teSlider');
+    const flipSlider = document.getElementById('flipSlider');
+    const trVal = document.getElementById('trVal');
+    const teVal = document.getElementById('teVal');
+    const flipVal = document.getElementById('flipVal');
+    const flipVector = document.getElementById('flipVector');
+    const readoutFlip = document.getElementById('readoutFlip');
+    const readoutMxy = document.getElementById('readoutMxy');
+    const readoutTime = document.getElementById('readoutTime');
+    const contrastBadge = document.getElementById('contrastBadge');
+    const brainSliceImg = document.getElementById('brainSliceImg');
+    const toggleMotion = document.getElementById('toggleMotion');
+    const toggleAlias = document.getElementById('toggleAlias');
+    const toggleMetal = document.getElementById('toggleMetal');
+    const aliasOverlay = document.getElementById('aliasOverlay');
+    const metalOverlay = document.getElementById('metalOverlay');
+    const challengeScoreText = document.getElementById('challengeScoreText');
+    const challengeProgressBar = document.getElementById('challengeProgressBar');
+    const challengeFeedback = document.getElementById('challengeFeedback');
+
+    function updateLab() {
+      const tr = parseInt(trSlider.value, 10);
+      const te = parseInt(teSlider.value, 10);
+      const flip = parseInt(flipSlider.value, 10);
+
+      trVal.textContent = `${tr} ms`;
+      teVal.textContent = `${te} ms`;
+      flipVal.textContent = `${flip}°`;
+      readoutFlip.textContent = `${flip}°`;
+
+      flipVector.style.transform = `translateX(-50%) rotate(${flip}deg)`;
+      const mxy = Math.round(Math.sin((flip * Math.PI) / 180) * 100);
+      readoutMxy.textContent = `${mxy}%`;
+
+      const totalSec = Math.round((tr / 1000) * 51.5);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      readoutTime.textContent = `${mins}m ${secs.toString().padStart(2, '0')}s`;
+
+      if (tr >= 2000 && te >= 70) {
+        contrastBadge.textContent = 'T2-Weighted';
+      } else if (tr <= 800 && te <= 30) {
+        contrastBadge.textContent = 'T1-Weighted';
+      } else {
+        contrastBadge.textContent = 'Proton Density (PD)';
+      }
+
+      const blurPx = toggleMotion.checked ? '2.5px' : '0px';
+      const brightness = Math.max(0.6, Math.min(1.4, (mxy / 100) * (1.2 - te / 300)));
+      const contrast = tr >= 2000 && te >= 70 ? 1.25 : 1.05;
+      brainSliceImg.style.filter = `blur(${blurPx}) brightness(${brightness.toFixed(2)}) contrast(${contrast})`;
+
+      aliasOverlay.classList.toggle('hidden', !toggleAlias.checked);
+      metalOverlay.classList.toggle('hidden', !toggleMetal.checked);
+
+      let score = 40;
+      if (tr >= 2500 && tr <= 3500) score += 30;
+      if (te >= 80 && te <= 120) score += 20;
+      if (totalSec < 180) score += 10;
+      score = Math.min(100, score);
+
+      challengeScoreText.textContent = `${score}% Match`;
+      challengeProgressBar.style.width = `${score}%`;
+    }
+
+    [trSlider, teSlider, flipSlider, toggleMotion, toggleAlias, toggleMetal].forEach(el => {
+      el.addEventListener('input', updateLab);
+      el.addEventListener('change', updateLab);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      trSlider.value = 500;
+      teSlider.value = 15;
+      flipSlider.value = 90;
+      toggleMotion.checked = false;
+      toggleAlias.checked = false;
+      toggleMetal.checked = false;
+      challengeFeedback.classList.add('hidden');
+      updateLab();
+    });
+
+    document.getElementById('optimalBtn').addEventListener('click', () => {
+      trSlider.value = 3200;
+      teSlider.value = 95;
+      flipSlider.value = 90;
+      toggleMotion.checked = false;
+      toggleAlias.checked = false;
+      toggleMetal.checked = false;
+      updateLab();
+    });
+
+    document.getElementById('submitChallengeBtn').addEventListener('click', () => {
+      challengeFeedback.classList.remove('hidden');
+      challengeFeedback.textContent = 'Submission recorded! T2-weighted contrast achieved within the 3-minute scan window.';
+    });
+
+    updateLab();
+  </script>
+</body></html>

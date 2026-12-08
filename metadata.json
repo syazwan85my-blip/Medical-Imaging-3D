@@ -1,0 +1,6 @@
+{
+  "name": "MedImaging3D",
+  "description": "Interactive 3D Medical Imaging Physics & Instrumentation learning platform for UniKL BMI BMET students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
