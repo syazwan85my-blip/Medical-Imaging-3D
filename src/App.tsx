@@ -85,10 +85,10 @@ export default function App() {
     setLanguage((prev) => (prev === 'en' ? 'bm' : 'en'));
   };
 
-  const handleChallengeComplete = () => {
+  const handleChallengeComplete = (modalityId: ModalityId) => {
     setProgressMap((prev) => ({
       ...prev,
-      mri: Math.max(prev.mri ?? 60, 85),
+      [modalityId]: Math.max(prev[modalityId] ?? 0, 85),
     }));
   };
 
@@ -183,6 +183,9 @@ export default function App() {
               />
             ) : (
               <ParameterLab
+                key={selectedModalityId}
+                modalityId={selectedModalityId}
+                onSelectModality={(id) => setSelectedModalityId(id)}
                 language={language}
                 onChallengeComplete={handleChallengeComplete}
               />

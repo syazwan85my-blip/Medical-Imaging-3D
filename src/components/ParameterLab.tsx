@@ -1,118 +1,214 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Info, RotateCcw, Sparkles, Trophy } from 'lucide-react';
-import { Language } from '../types';
-import { UI_COPY } from '../data/modalities';
+import { Language, ModalityId } from '../types';
+import { MODALITIES, UI_COPY } from '../data/modalities';
+import { LAB_CONFIGS, LabValues } from '../data/labConfigs';
 import { BrainSliceCanvas } from './BrainSliceCanvas';
 
 interface ParameterLabProps {
+  modalityId: ModalityId;
+  onSelectModality: (id: ModalityId) => void;
   language: Language;
-  onChallengeComplete: () => void;
+  onChallengeComplete: (modalityId: ModalityId) => void;
 }
 
-export function ParameterLab({ language, onChallengeComplete }: ParameterLabProps) {
-  const t = UI_COPY[language];
+function getDefaults(id: ModalityId): LabValues {
+  const cfg = LAB_CONFIGS[id];
+  return {
+    p1: cfg.sliders[0].defaultVal,
+    p2: cfg.sliders[1].defaultVal,
+    p3: cfg.sliders[2].defaultVal,
+    a1: false,
+    a2: false,
+    a3: false,
+  };
+}
 
-  const [tr, setTr] = useState(3200);
-  const [te, setTe] = useState(95);
-  const [flipAngle, setFlipAngle] = useState(90);
-  const [motionArtifact, setMotionArtifact] = useState(false);
-  const [aliasingArtifact, setAliasingArtifact] = useState(false);
-  const [metalArtifact, setMetalArtifact] = useState(false);
+export function ParameterLab({
+  modalityId,
+  onSelectModality,
+  language,
+  onChallengeComplete,
+}: ParameterLabProps) {
+  const t = UI_COPY[language];
+  const config = LAB_CONFIGS[modalityId] || LAB_CONFIGS.mri;
+
+  const [vals, setVals] = useState<LabValues>(() => getDefaults(modalityId));
   const [challengeSubmitted, setChallengeSubmitted] = useState(false);
 
-  const mxy = Math.round(Math.sin((flipAngle * Math.PI) / 180) * 100);
-  const totalSec = Math.round((tr / 1000) * 51.5);
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  const scanTimeFormatted = `${mins}m ${String(secs).padStart(2, '0')}s`;
+  // Sync lab defaults whenever the active modality changes
+  useEffect(() => {
+    setVals(getDefaults(modalityId));
+    setChallengeSubmitted(false);
+  }, [modalityId]);
 
-  const weightingLabel = (() => {
-    if (tr >= 2000 && te >= 70) return language === 'en' ? 'T2-Weighted' : 'Pemberat T2';
-    if (tr <= 800 && te <= 30) return language === 'en' ? 'T1-Weighted' : 'Pemberat T1';
-    return language === 'en' ? 'Proton Density (PD)' : 'Ketumpatan Proton (PD)';
-  })();
-
-  // Live challenge accuracy calculation matching Stitch design logic
-  const challengeScore = (() => {
-    let score = 40;
-    if (tr >= 2500 && tr <= 3500) score += 30;
-    else if (tr >= 2000 && tr < 2500) score += 18;
-    if (te >= 80 && te <= 120) score += 20;
-    else if (te >= 70 && te < 80) score += 10;
-    if (totalSec < 180) score += 10;
-    return Math.min(100, score);
-  })();
-
-  // Educational SNR / CNR / SAR status
-  const meterStatus = (() => {
-    if (motionArtifact || aliasingArtifact || metalArtifact) {
-      return {
-        label: language === 'en' ? 'Artifact Degradation' : 'Degradasi Artifak',
-        color: 'text-[#F59E0B]',
-        midOpacity: 'bg-[#F59E0B]/85',
-        highOpacity: 'bg-[#F43F5E]/40',
-      };
-    }
-    if (te > 125 || flipAngle < 35) {
-      return {
-        label: language === 'en' ? 'Low SNR Warning' : 'Amaran SNR Rendah',
-        color: 'text-[#F59E0B]',
-        midOpacity: 'bg-[#F59E0B]/85',
-        highOpacity: 'bg-[#F43F5E]/30',
-      };
-    }
-    if (tr < 600 && flipAngle >= 80) {
-      return {
-        label: language === 'en' ? 'Elevated SAR Load' : 'Beban SAR Tinggi',
-        color: 'text-[#F43F5E]',
-        midOpacity: 'bg-[#F59E0B]/70',
-        highOpacity: 'bg-[#F43F5E]/85',
-      };
-    }
-    return {
-      label: language === 'en' ? 'Optimal Balance' : 'Imbangan Optimum',
-      color: 'text-[#10B981]',
-      midOpacity: 'bg-[#F59E0B]/40',
-      highOpacity: 'bg-[#F43F5E]/20',
-    };
-  })();
+  const readouts = config.getReadouts(vals, language);
+  const badgeText = config.getBadge(vals, language);
+  const meterStatus = config.getMeterStatus(vals, language);
+  const challengeScore = config.getChallengeScore(vals);
 
   const handleReset = () => {
-    setTr(500);
-    setTe(15);
-    setFlipAngle(90);
-    setMotionArtifact(false);
-    setAliasingArtifact(false);
-    setMetalArtifact(false);
+    setVals({
+      p1: config.sliders[0].resetVal,
+      p2: config.sliders[1].resetVal,
+      p3: config.sliders[2].resetVal,
+      a1: false,
+      a2: false,
+      a3: false,
+    });
     setChallengeSubmitted(false);
   };
 
   const handleOptimal = () => {
-    setTr(3200);
-    setTe(95);
-    setFlipAngle(90);
-    setMotionArtifact(false);
-    setAliasingArtifact(false);
-    setMetalArtifact(false);
+    setVals({
+      p1: config.sliders[0].optimalVal,
+      p2: config.sliders[1].optimalVal,
+      p3: config.sliders[2].optimalVal,
+      a1: false,
+      a2: false,
+      a3: false,
+    });
     setChallengeSubmitted(false);
   };
 
   const handleSubmitChallenge = () => {
     setChallengeSubmitted(true);
     if (challengeScore >= 90) {
-      onChallengeComplete();
+      onChallengeComplete(modalityId);
     }
   };
 
+  const renderMechanismVisual = () => {
+    if (modalityId === 'mri') {
+      return (
+        <div className="relative w-56 h-56 flex items-center justify-center">
+          <div className="absolute inset-y-2 w-0.5 bg-[#3c494c]/70" />
+          <span className="absolute top-0 font-mono-label text-[11px] text-[#bbc9cd]">
+            B₀ (+Z)
+          </span>
+          <div className="absolute inset-x-2 h-0.5 bg-[#3c494c]/70" />
+          <span className="absolute right-0 top-1/2 -translate-y-5 font-mono-label text-[11px] text-[#6af2de]">
+            M_xy
+          </span>
+          <div
+            className="w-40 h-40 rounded-full border border-dashed border-[#8aebff]/45 flex items-center justify-center transition-transform duration-300"
+            style={{
+              transform: `rotateX(65deg) scale(${0.6 + (vals.p3 / 90) * 0.4})`,
+            }}
+          >
+            <div className="w-28 h-28 rounded-full border border-[#F97316]/40" />
+          </div>
+          <div
+            className="absolute bottom-1/2 left-1/2 w-1 h-24 bg-gradient-to-t from-[#F97316] to-[#8aebff] origin-bottom rounded-full transition-transform duration-200"
+            style={{ transform: `translateX(-50%) rotate(${vals.p3}deg)` }}
+          >
+            <div className="w-3 h-3 rounded-full bg-[#8aebff] -ml-1 -mt-1 shadow-[0_0_12px_rgba(138,235,255,0.8)]" />
+          </div>
+        </div>
+      );
+    }
+
+    if (modalityId === 'ct') {
+      const pitchScale = Math.max(0.6, Math.min(1.3, vals.p3));
+      return (
+        <svg viewBox="0 0 240 200" className="w-60 h-52">
+          <circle cx="120" cy="100" r="78" fill="none" stroke="#3c494c" strokeWidth="8" />
+          <circle cx="120" cy="100" r="64" fill="none" stroke="#22d3ee" strokeOpacity="0.45" strokeDasharray="6 4" strokeWidth="2" />
+          <polygon points="120,28 74,148 166,148" fill="#22d3ee" fillOpacity={0.14 + (vals.p2 / 400) * 0.25} />
+          <circle cx="120" cy="100" r="24" fill="#171c25" stroke="#6af2de" strokeWidth="2" />
+          <circle cx="120" cy="28" r="7" fill="#F97316" />
+          <path d="M 70 150 Q 120 178, 170 150" fill="none" stroke="#6af2de" strokeWidth="5" strokeLinecap="round" />
+          <text x="120" y="192" textAnchor="middle" fill="#8aebff" fontSize="11" className="font-mono-label">
+            Pitch = {pitchScale.toFixed(1)} • {vals.p1} kVp
+          </text>
+        </svg>
+      );
+    }
+
+    if (modalityId === 'us') {
+      const freqNorm = (vals.p1 - 2) / 13;
+      const waveSpacing = 26 - freqNorm * 14;
+      return (
+        <svg viewBox="0 0 240 200" className="w-60 h-52">
+          <rect x="82" y="18" width="76" height="24" rx="5" fill="#262a34" stroke="#8aebff" strokeWidth="1.5" />
+          <rect x="88" y="42" width="64" height="6" fill="#22d3ee" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path
+              key={i}
+              d={`M ${95 - i * 10} ${56 + i * waveSpacing} Q 120 ${70 + i * waveSpacing}, ${145 + i * 10} ${56 + i * waveSpacing}`}
+              fill="none"
+              stroke={i % 2 === 0 ? '#6af2de' : '#22d3ee'}
+              strokeOpacity={0.9 - i * 0.14}
+              strokeWidth="2.5"
+            />
+          ))}
+          <text x="120" y="190" textAnchor="middle" fill="#8aebff" fontSize="11" className="font-mono-label">
+            {vals.p1} MHz • Depth {vals.p2} cm
+          </text>
+        </svg>
+      );
+    }
+
+    if (modalityId === 'spect' || modalityId === 'pet') {
+      return (
+        <svg viewBox="0 0 240 200" className="w-60 h-52">
+          <circle cx="120" cy="96" r="68" fill="none" stroke="#31353f" strokeWidth="14" />
+          <circle cx="120" cy="96" r="68" fill="none" stroke="#6af2de" strokeDasharray="10 6" strokeWidth="3" />
+          <line x1="66" y1="54" x2="174" y2="138" stroke="#22d3ee" strokeWidth="2.5" strokeDasharray="4 3" />
+          <circle cx="120" cy="96" r="10" fill="#F97316" />
+          <circle cx="66" cy="54" r="5" fill="#8aebff" />
+          <circle cx="174" cy="138" r="5" fill="#8aebff" />
+          <text x="120" y="190" textAnchor="middle" fill="#8aebff" fontSize="11" className="font-mono-label">
+            {config.mechanismBadge}
+          </text>
+        </svg>
+      );
+    }
+
+    // X-ray / Fluoro / Mammo / DEXA tube & beam physics diagram
+    return (
+      <svg viewBox="0 0 240 200" className="w-60 h-52">
+        <rect x="44" y="26" width="152" height="44" rx="18" fill="#171c25" stroke="#3c494c" strokeWidth="2" />
+        <rect x="58" y="42" width="18" height="12" rx="2" fill="#8aebff" />
+        <line x1="76" y1="48" x2="152" y2="48" stroke="#22d3ee" strokeWidth="3" />
+        <ellipse cx="158" cy="48" rx="8" ry="16" fill="#F97316" />
+        <polygon points="158,64 90,164 198,164" fill="#22d3ee" fillOpacity="0.22" />
+        <rect x="76" y="164" width="136" height="10" rx="3" fill="#6af2de" fillOpacity="0.7" />
+        <text x="120" y="192" textAnchor="middle" fill="#8aebff" fontSize="11" className="font-mono-label">
+          {vals.p1} {config.sliders[0].unit} • {config.mechanismBadge}
+        </text>
+      </svg>
+    );
+  };
+
   return (
-    <main className="flex-1 p-4 md:p-6 space-y-6 overflow-x-hidden">
+    <main className="flex-1 p-4 md:p-6 space-y-5 overflow-x-hidden">
+      {/* Modality Switcher Strip */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {MODALITIES.map((mod) => {
+          const isCurrent = mod.id === modalityId;
+          return (
+            <button
+              key={mod.id}
+              type="button"
+              onClick={() => onSelectModality(mod.id)}
+              className={`px-3 py-1.5 rounded-lg font-mono-label text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer border ${
+                isCurrent
+                  ? 'bg-[#22d3ee] text-[#001f25] border-[#8aebff] font-semibold'
+                  : 'bg-[#0F172A]/75 text-[#bbc9cd] border-[#3c494c]/40 hover:text-[#dfe2f0] hover:border-[#8aebff]/40'
+              }`}
+            >
+              {mod.shortName}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Lab Module Top Bar */}
       <section className="bg-[#0F172A]/75 backdrop-blur-md border border-[#3c494c]/40 rounded-xl p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-2xl font-semibold text-[#dfe2f0]">
-            {language === 'en'
-              ? 'MRI Interactive Parameter Lab'
-              : 'Makmal Parameter Interaktif MRI'}
+            {config.title[language]}
           </h1>
           <span className="font-mono-label text-xs text-[#8aebff]">{t.educationalModel}</span>
         </div>
@@ -137,127 +233,72 @@ export function ParameterLab({ language, onChallengeComplete }: ParameterLabProp
         </div>
       </section>
 
-      {/* Split-Screen Main Area: 3D Physical Process (Left) & 2D Simulated Brain Slice (Right) */}
+      {/* Split-Screen Main Area: 3D Physical Process (Left) & Real-Time 2D Output (Right) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left: 3D Physical Mechanism */}
         <div className="lg:col-span-6 bg-[#0F172A]/75 backdrop-blur-md border border-[#3c494c]/40 rounded-xl p-5 flex flex-col justify-between min-h-[360px] relative overflow-hidden">
           <div className="flex items-center justify-between z-10">
             <div>
               <p className="font-mono-label text-[11px] text-[#8aebff] uppercase tracking-wider">
-                {language === 'en' ? '3D Physical Mechanism' : 'Mekanisme Fizikal 3D'}
+                {config.mechanismSubtitle[language]}
               </p>
               <h2 className="font-display text-lg font-semibold text-[#dfe2f0]">
-                {language === 'en'
-                  ? 'Proton Precession & RF Flip Angle'
-                  : 'Presesi Proton & Sudut Flip RF'}
+                {config.mechanismTitle[language]}
               </h2>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#22d3ee]" />
-              <span className="font-mono-label text-xs text-[#bbc9cd]">B₀ = 1.5 T</span>
+              <span className="font-mono-label text-xs text-[#bbc9cd]">
+                {config.mechanismBadge}
+              </span>
             </div>
           </div>
 
-          {/* Interactive Vector & Precession Cone Visualization */}
           <div className="relative flex-1 flex items-center justify-center my-4">
-            <div className="relative w-56 h-56 flex items-center justify-center">
-              {/* B0 Vertical Axis */}
-              <div className="absolute inset-y-2 w-0.5 bg-[#3c494c]/70" />
-              <span className="absolute top-0 font-mono-label text-[11px] text-[#bbc9cd]">
-                B₀ (+Z)
-              </span>
-
-              {/* Transverse XY Plane */}
-              <div className="absolute inset-x-2 h-0.5 bg-[#3c494c]/70" />
-              <span className="absolute right-0 top-1/2 -translate-y-5 font-mono-label text-[11px] text-[#6af2de]">
-                M_xy
-              </span>
-
-              {/* Precession Cone Rings */}
-              <div
-                className="w-40 h-40 rounded-full border border-dashed border-[#8aebff]/45 flex items-center justify-center transition-transform duration-300"
-                style={{
-                  transform: `rotateX(65deg) scale(${0.6 + (flipAngle / 90) * 0.4})`,
-                }}
-              >
-                <div className="w-28 h-28 rounded-full border border-[#F97316]/40" />
-              </div>
-
-              {/* Flip Angle Vector */}
-              <div
-                className="absolute bottom-1/2 left-1/2 w-1 h-24 bg-gradient-to-t from-[#F97316] to-[#8aebff] origin-bottom rounded-full transition-transform duration-200"
-                style={{ transform: `translateX(-50%) rotate(${flipAngle}deg)` }}
-              >
-                <div className="w-3 h-3 rounded-full bg-[#8aebff] -ml-1 -mt-1 shadow-[0_0_12px_rgba(138,235,255,0.8)]" />
-              </div>
-            </div>
+            {renderMechanismVisual()}
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#3c494c]/30 z-10">
-            <div className="bg-[#0a0e17]/75 rounded-lg p-2.5">
-              <p className="font-mono-label text-[11px] text-[#bbc9cd]">
-                {language === 'en' ? 'Flip Angle (α)' : 'Sudut Flip (α)'}
-              </p>
-              <p className="font-mono-label text-sm font-semibold text-[#F97316] tabular-nums">
-                {flipAngle}°
-              </p>
-            </div>
-            <div className="bg-[#0a0e17]/75 rounded-lg p-2.5">
-              <p className="font-mono-label text-[11px] text-[#bbc9cd]">
-                {language === 'en' ? 'M_xy Signal' : 'Isyarat M_xy'}
-              </p>
-              <p className="font-mono-label text-sm font-semibold text-[#8aebff] tabular-nums">
-                {mxy}%
-              </p>
-            </div>
-            <div className="bg-[#0a0e17]/75 rounded-lg p-2.5">
-              <p className="font-mono-label text-[11px] text-[#bbc9cd]">
-                {language === 'en' ? 'Scan Time' : 'Masa Imbasan'}
-              </p>
-              <p className="font-mono-label text-sm font-semibold text-[#6af2de] tabular-nums">
-                {scanTimeFormatted}
-              </p>
-            </div>
+            {readouts.map((r) => (
+              <div key={r.label.en} className="bg-[#0a0e17]/75 rounded-lg p-2.5">
+                <p className="font-mono-label text-[11px] text-[#bbc9cd]">{r.label[language]}</p>
+                <p className={`font-mono-label text-sm font-semibold tabular-nums ${r.colorClass}`}>
+                  {r.value}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Right: Real-Time 2D Simulated Brain Slice */}
+        {/* Right: Real-Time 2D Output */}
         <div className="lg:col-span-6 bg-[#0F172A]/75 backdrop-blur-md border border-[#3c494c]/40 rounded-xl p-5 flex flex-col justify-between min-h-[360px]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <p className="font-mono-label text-[11px] text-[#6af2de]">
-                {language === 'en' ? 'Real-Time 2D Output' : 'Output 2D Masa Nyata'}
+                {config.outputSubtitle[language]}
               </p>
               <h2 className="font-display text-lg font-semibold text-[#dfe2f0]">
-                {language === 'en' ? 'Axial Brain MRI Slice' : 'Hirisan MRI Otak Paksi'}
+                {config.outputTitle[language]}
               </h2>
             </div>
             <div className="px-3 py-1 rounded-full bg-[#47d5c2]/20 border border-[#6af2de]/40 font-mono-label text-xs text-[#6af2de]">
-              {weightingLabel}
+              {badgeText}
             </div>
           </div>
 
           <div className="relative flex-1 rounded-xl bg-[#0a0e17] border border-[#3c494c]/40 overflow-hidden flex items-center justify-center min-h-[220px] p-2">
             <div className="w-56 h-56">
-              <BrainSliceCanvas
-                modalityId="mri"
-                tr={tr}
-                te={te}
-                flipAngle={flipAngle}
-                motionArtifact={motionArtifact}
-                aliasingArtifact={aliasingArtifact}
-                metalArtifact={metalArtifact}
-              />
+              <BrainSliceCanvas modalityId={modalityId} labVals={vals} />
             </div>
           </div>
 
-          {/* SNR / CNR / SAR Educational Meter */}
+          {/* SNR / CNR / Dose Educational Meter */}
           <div className="mt-4 pt-3 border-t border-[#3c494c]/30 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-mono-label text-[11px] text-[#bbc9cd]">
                 {language === 'en'
-                  ? 'SNR / CNR / SAR Educational Meter'
-                  : 'Meter Pendidikan SNR / CNR / SAR'}
+                  ? 'SNR / CNR / Dose Educational Meter'
+                  : 'Meter Pendidikan SNR / CNR / Dos'}
               </span>
               <span className={`font-mono-label text-[11px] ${meterStatus.color}`}>
                 {meterStatus.label}
@@ -280,106 +321,46 @@ export function ParameterLab({ language, onChallengeComplete }: ParameterLabProp
             {language === 'en' ? 'Acquisition Parameters' : 'Parameter Pemerolehan'}
           </h3>
 
-          {/* TR Slider */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <label className="font-mono-label text-xs text-[#dfe2f0]" htmlFor="trSlider">
-                  TR (Repetition Time)
-                </label>
-                <span title="Controls T1 recovery. Long TR (>2000 ms) minimizes T1 weighting and increases scan time.">
-                  <Info className="w-3.5 h-3.5 text-[#bbc9cd] cursor-help" />
-                </span>
+          {config.sliders.map((slider) => {
+            const val = vals[slider.id];
+            const valColor = slider.accent === 'rf-orange' ? 'text-[#F97316]' : 'text-[#8aebff]';
+            return (
+              <div key={slider.id} className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <label
+                      className="font-mono-label text-xs text-[#dfe2f0]"
+                      htmlFor={`slider-${slider.id}`}
+                    >
+                      {slider.label[language]}
+                    </label>
+                    <span title={slider.tooltip[language]}>
+                      <Info className="w-3.5 h-3.5 text-[#bbc9cd] cursor-help" />
+                    </span>
+                  </div>
+                  <span className={`font-mono-label text-xs tabular-nums ${valColor}`}>
+                    {val}
+                    {slider.unit ? ` ${slider.unit}` : ''}
+                  </span>
+                </div>
+                <input
+                  id={`slider-${slider.id}`}
+                  type="range"
+                  min={slider.min}
+                  max={slider.max}
+                  step={slider.step}
+                  value={val}
+                  onChange={(e) => {
+                    const num = Number(e.target.value);
+                    setVals((prev) => ({ ...prev, [slider.id]: num }));
+                    setChallengeSubmitted(false);
+                  }}
+                  className="w-full lab-slider"
+                />
+                <p className="text-xs text-[#bbc9cd]">{slider.description[language]}</p>
               </div>
-              <span className="font-mono-label text-xs text-[#8aebff] tabular-nums">{tr} ms</span>
-            </div>
-            <input
-              id="trSlider"
-              type="range"
-              min={100}
-              max={5000}
-              step={50}
-              value={tr}
-              onChange={(e) => {
-                setTr(Number(e.target.value));
-                setChallengeSubmitted(false);
-              }}
-              className="w-full lab-slider"
-            />
-            <p className="text-xs text-[#bbc9cd]">
-              {language === 'en'
-                ? 'Controls T1 relaxation & total scan duration.'
-                : 'Mengawal relaksasi T1 & jumlah tempoh imbasan.'}
-            </p>
-          </div>
-
-          {/* TE Slider */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <label className="font-mono-label text-xs text-[#dfe2f0]" htmlFor="teSlider">
-                  TE (Echo Time)
-                </label>
-                <span title="Controls T2 decay. Long TE (>80 ms) maximizes T2 contrast (bright CSF) but lowers SNR.">
-                  <Info className="w-3.5 h-3.5 text-[#bbc9cd] cursor-help" />
-                </span>
-              </div>
-              <span className="font-mono-label text-xs text-[#8aebff] tabular-nums">{te} ms</span>
-            </div>
-            <input
-              id="teSlider"
-              type="range"
-              min={10}
-              max={150}
-              step={5}
-              value={te}
-              onChange={(e) => {
-                setTe(Number(e.target.value));
-                setChallengeSubmitted(false);
-              }}
-              className="w-full lab-slider"
-            />
-            <p className="text-xs text-[#bbc9cd]">
-              {language === 'en'
-                ? 'Controls T2 decay & signal-to-noise ratio (SNR).'
-                : 'Mengawal pereputan T2 & nisbah isyarat-ke-hingar (SNR).'}
-            </p>
-          </div>
-
-          {/* Flip Angle Slider */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <label className="font-mono-label text-xs text-[#dfe2f0]" htmlFor="flipSlider">
-                  {language === 'en' ? 'Flip Angle (α)' : 'Sudut Flip (α)'}
-                </label>
-                <span title="Determines transverse magnetization (M_xy). 90° maximizes spin-echo signal.">
-                  <Info className="w-3.5 h-3.5 text-[#bbc9cd] cursor-help" />
-                </span>
-              </div>
-              <span className="font-mono-label text-xs text-[#F97316] tabular-nums">
-                {flipAngle}°
-              </span>
-            </div>
-            <input
-              id="flipSlider"
-              type="range"
-              min={10}
-              max={90}
-              step={5}
-              value={flipAngle}
-              onChange={(e) => {
-                setFlipAngle(Number(e.target.value));
-                setChallengeSubmitted(false);
-              }}
-              className="w-full lab-slider"
-            />
-            <p className="text-xs text-[#bbc9cd]">
-              {language === 'en'
-                ? 'Adjusts RF excitation angle & SAR deposition.'
-                : 'Melaraskan sudut pengujaan RF & pemendapan SAR.'}
-            </p>
-          </div>
+            );
+          })}
         </div>
 
         {/* Artifact Simulator */}
@@ -390,48 +371,25 @@ export function ParameterLab({ language, onChallengeComplete }: ParameterLabProp
             </h3>
             <AlertTriangle className="w-5 h-5 text-[#F59E0B]" />
           </div>
-          <p className="text-xs text-[#bbc9cd]">
-            {language === 'en'
-              ? 'Toggle common clinical MRI artifacts to observe their 2D image degradation.'
-              : 'Togol artifak MRI klinikal biasa untuk memerhati degradasi imej 2D.'}
-          </p>
+          <p className="text-xs text-[#bbc9cd]">{config.artifactIntro[language]}</p>
 
           <div className="space-y-3 pt-1">
-            <label className="flex items-center justify-between p-3 rounded-lg bg-[#0a0e17]/75 border border-[#3c494c]/40 cursor-pointer hover:border-[#8aebff]/40 transition-colors">
-              <span className="font-mono-label text-xs text-[#dfe2f0]">
-                {language === 'en' ? 'Motion Artifact' : 'Artifak Pergerakan'}
-              </span>
-              <input
-                type="checkbox"
-                checked={motionArtifact}
-                onChange={(e) => setMotionArtifact(e.target.checked)}
-                className="w-4 h-4 rounded bg-[#262a34] border-[#859397] text-[#22d3ee] focus:ring-[#22d3ee]"
-              />
-            </label>
-
-            <label className="flex items-center justify-between p-3 rounded-lg bg-[#0a0e17]/75 border border-[#3c494c]/40 cursor-pointer hover:border-[#8aebff]/40 transition-colors">
-              <span className="font-mono-label text-xs text-[#dfe2f0]">
-                {language === 'en' ? 'Aliasing (Wrap-around)' : 'Aliasing (Balutan Semula)'}
-              </span>
-              <input
-                type="checkbox"
-                checked={aliasingArtifact}
-                onChange={(e) => setAliasingArtifact(e.target.checked)}
-                className="w-4 h-4 rounded bg-[#262a34] border-[#859397] text-[#22d3ee] focus:ring-[#22d3ee]"
-              />
-            </label>
-
-            <label className="flex items-center justify-between p-3 rounded-lg bg-[#0a0e17]/75 border border-[#3c494c]/40 cursor-pointer hover:border-[#8aebff]/40 transition-colors">
-              <span className="font-mono-label text-xs text-[#dfe2f0]">
-                {language === 'en' ? 'Metal Susceptibility' : 'Kerentanan Logam'}
-              </span>
-              <input
-                type="checkbox"
-                checked={metalArtifact}
-                onChange={(e) => setMetalArtifact(e.target.checked)}
-                className="w-4 h-4 rounded bg-[#262a34] border-[#859397] text-[#22d3ee] focus:ring-[#22d3ee]"
-              />
-            </label>
+            {(['a1', 'a2', 'a3'] as const).map((key, idx) => (
+              <label
+                key={key}
+                className="flex items-center justify-between p-3 rounded-lg bg-[#0a0e17]/75 border border-[#3c494c]/40 cursor-pointer hover:border-[#8aebff]/40 transition-colors"
+              >
+                <span className="font-mono-label text-xs text-[#dfe2f0]">
+                  {config.artifacts[idx][language]}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={vals[key]}
+                  onChange={(e) => setVals((prev) => ({ ...prev, [key]: e.target.checked }))}
+                  className="w-4 h-4 rounded bg-[#262a34] border-[#859397] text-[#22d3ee] focus:ring-[#22d3ee]"
+                />
+              </label>
+            ))}
           </div>
         </div>
       </section>
@@ -447,9 +405,7 @@ export function ParameterLab({ language, onChallengeComplete }: ParameterLabProp
               </span>
             </div>
             <p className="font-display text-base sm:text-lg font-semibold text-[#dfe2f0]">
-              {language === 'en'
-                ? 'Challenge: Achieve T2-weighted contrast (CSF bright, grey matter > white matter) while keeping scan time under 3 minutes'
-                : 'Cabaran: Capai kontras berpemberat T2 (CSF cerah, jirim kelabu > jirim putih) sambil mengekalkan masa imbasan bawah 3 minit'}
+              {config.challengePrompt[language]}
             </p>
           </div>
           <button
@@ -486,11 +442,11 @@ export function ParameterLab({ language, onChallengeComplete }: ParameterLabProp
             >
               {challengeScore >= 90
                 ? language === 'en'
-                  ? `Submission recorded (${challengeScore}% Match)! T2-weighted contrast achieved within the 3-minute scan window.`
-                  : `Penyerahan direkodkan (${challengeScore}% Padanan)! Kontras berpemberat T2 dicapai dalam tetingkap imbasan 3 minit.`
-                : language === 'en'
-                ? `Current score is ${challengeScore}%. Try Long TR (2500–3400 ms) and Long TE (80–120 ms) to keep scan time under 3m 00s.`
-                : `Skor semasa ialah ${challengeScore}%. Cuba TR Panjang (2500–3400 ms) dan TE Panjang (80–120 ms) untuk masa bawah 3m 00s.`}
+                  ? `Submission recorded (${challengeScore}% Match)! Optimal diagnostic parameters achieved.`
+                  : `Penyerahan direkodkan (${challengeScore}% Padanan)! Parameter diagnostik optimum dicapai.`
+                : `${
+                    language === 'en' ? `Current score is ${challengeScore}%.` : `Skor semasa ialah ${challengeScore}%.`
+                  } ${config.challengeHint[language]}`}
             </p>
           )}
         </div>
