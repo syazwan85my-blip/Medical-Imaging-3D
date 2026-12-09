@@ -1,6 +1,6 @@
 export type Language = 'en' | 'bm';
 
-export type AppView = 'dashboard' | 'viewer' | 'lab' | 'quiz';
+export type AppView = 'dashboard' | 'viewer' | 'lab' | 'quiz' | 'records';
 
 export type ModalityId =
   | 'xray'
@@ -90,3 +90,35 @@ export interface ModalityData {
   stages: StageContent[];
   quizQuestions: QuizQuestion[];
 }
+
+export interface StudentProfile {
+  studentName: string;
+  studentId: string;
+}
+
+export type RecordModalityId = ModalityId | 'all';
+export type RecordSource = 'csv_import' | 'excel_import' | 'quiz_attempt' | 'manual';
+
+export interface StudentRecord {
+  id: string;
+  studentName: string;
+  studentId: string;
+  modalityId: RecordModalityId;
+  quizScore: number;
+  totalQuestions: number;
+  correctAnswers: number;
+  source: RecordSource;
+  importBatchName: string;
+  ownerUid: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+export interface ImportBatchRecord {
+  id: string;
+  fileName: string;
+  fileType: 'csv' | 'xlsx' | 'xls';
+  rowCount: number;
+  createdAtMs: number;
+}
+

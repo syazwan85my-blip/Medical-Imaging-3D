@@ -1,4 +1,4 @@
-import { Box, ClipboardCheck, Languages, LayoutDashboard, Settings, Sliders } from 'lucide-react';
+import { Box, ClipboardCheck, Languages, LayoutDashboard, Settings, Sliders, Users } from 'lucide-react';
 import { AppView, Language } from '../types';
 import { UI_COPY } from '../data/modalities';
 
@@ -24,6 +24,7 @@ export function SideNavBar({
     { view: 'viewer', label: t.navViewer, Icon: Box },
     { view: 'lab', label: t.navLab, Icon: Sliders },
     { view: 'quiz', label: t.navQuizClo, Icon: ClipboardCheck },
+    { view: 'records', label: t.navRecords, Icon: Users },
   ];
 
   return (
@@ -83,6 +84,14 @@ export function SideNavBar({
           <Settings className="w-5 h-5 shrink-0" />
           <span className="font-mono-label text-xs whitespace-nowrap">{t.settings}</span>
         </button>
+        <div className="pt-2 px-3">
+          <p className="font-mono-label text-[10px] text-[#859397] leading-snug">
+            {language === 'en' ? 'Developed by' : 'Dibangunkan oleh'}
+          </p>
+          <p className="font-mono-label text-[11px] text-[#8aebff] font-medium">
+            Mohd Syazwan Md Yid
+          </p>
+        </div>
       </div>
     </aside>
   );

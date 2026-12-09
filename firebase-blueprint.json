@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "A student's quiz score record for a specific medical imaging modality or overall assessment, populated via CSV/Excel upload or live quiz completion.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "description": "Full name of the student.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Optional matriculation or student ID.",
+          "maxLength": 40
+        },
+        "modalityId": {
+          "type": "string",
+          "description": "Modality identifier or 'all' for general/combined scores.",
+          "enum": ["all", "xray", "ct", "mri", "us", "spect", "pet", "fluoro", "mammo", "dexa"],
+          "maxLength": 20
+        },
+        "quizScore": {
+          "type": "number",
+          "description": "Percentage quiz score from 0 to 100."
+        },
+        "totalQuestions": {
+          "type": "number",
+          "description": "Total number of quiz questions."
+        },
+        "correctAnswers": {
+          "type": "number",
+          "description": "Number of correctly answered questions."
+        },
+        "source": {
+          "type": "string",
+          "description": "Origin of the record.",
+          "enum": ["csv_import", "excel_import", "quiz_attempt", "manual"],
+          "maxLength": 24
+        },
+        "importBatchName": {
+          "type": "string",
+          "description": "Uploaded file name or quiz session label.",
+          "maxLength": 120
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who created this record.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was last updated."
+        }
+      },
+      "required": [
+        "studentName",
+        "studentId",
+        "modalityId",
+        "quizScore",
+        "totalQuestions",
+        "correctAnswers",
+        "source",
+        "importBatchName",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ImportBatch": {
+      "title": "ImportBatch",
+      "description": "Metadata log for each CSV or Excel student score upload.",
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "description": "Name of the uploaded spreadsheet file.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "fileType": {
+          "type": "string",
+          "description": "File extension format.",
+          "enum": ["csv", "xlsx", "xls"],
+          "maxLength": 10
+        },
+        "rowCount": {
+          "type": "number",
+          "description": "Number of valid student rows imported."
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the instructor who uploaded the file.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the import batch."
+        }
+      },
+      "required": ["fileName", "fileType", "rowCount", "uploadedByUid", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized instructor/admin account mapping.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified instructor email address.",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Role designation.",
+          "enum": ["admin"],
+          "maxLength": 20
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/studentRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Collection of student names and quiz scores populated via CSV/Excel import or live quiz attempts."
+    },
+    "/importBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/ImportBatch" },
+      "description": "Audit log of CSV and Excel roster upload batches."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicit admin role lookup documents."
+    }
+  }
+}

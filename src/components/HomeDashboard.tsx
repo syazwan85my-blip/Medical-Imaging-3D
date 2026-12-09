@@ -1,4 +1,4 @@
-import { ArrowRight, Brain, ClipboardList, Clock, PlayCircle, Search } from 'lucide-react';
+import { Brain, Clock, PlayCircle, Search } from 'lucide-react';
 import { Language, ModalityData, ModalityId } from '../types';
 import { MODALITIES, UI_COPY } from '../data/modalities';
 import { ModalityThumbnail } from './ModalityThumbnail';
@@ -61,37 +61,6 @@ export function HomeDashboard({
           className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0F172A]/75 backdrop-blur-md border border-[#3c494c]/40 text-[#dfe2f0] placeholder-[#bbc9cd]/70 text-xs focus:outline-none focus:border-[#22d3ee]"
         />
       </div>
-
-      {/* Class Assignments Banner */}
-      <section className="rounded-xl bg-[#0F172A]/75 backdrop-blur-md border border-[#8aebff]/25 p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-[#22d3ee]/20 text-[#8aebff] flex items-center justify-center shrink-0">
-            <ClipboardList className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono-label text-[11px] text-[#8aebff] font-medium">
-                {t.assignmentTag}
-              </span>
-              <span className="text-[#3c494c]" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-mono-label text-[11px] text-[#F59E0B]">{t.dueFriday}</span>
-            </div>
-            <p className="font-display text-base sm:text-lg font-semibold text-[#dfe2f0] mt-1">
-              {t.assignmentBanner}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => onSelectModality('ct', 4)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#22d3ee] text-[#005763] font-mono-label text-xs font-semibold hover:bg-[#8aebff] transition-all duration-200 active:scale-95 shrink-0 cursor-pointer whitespace-nowrap"
-        >
-          <span>{t.launchCt}</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </section>
 
       {/* Continue Learning Horizontal Strip */}
       <section className="rounded-xl bg-[#0F172A]/75 backdrop-blur-md border border-[#3c494c]/40 p-5 shadow-lg">
@@ -254,6 +223,11 @@ export function HomeDashboard({
       {/* Subtle Footer */}
       <footer className="pt-6 pb-8 border-t border-[#3c494c]/25 flex flex-col sm:flex-row items-center justify-between gap-2 text-[#bbc9cd] font-mono-label text-[11px]">
         <span>{t.footerLeft}</span>
+        <span className="text-[#8aebff]">
+          {language === 'en'
+            ? 'Developed by Mohd Syazwan Md Yid'
+            : 'Dibangunkan oleh Mohd Syazwan Md Yid'}
+        </span>
         <span>{t.footerRight}</span>
       </footer>
     </main>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Bell, Box, HelpCircle, Search, X } from 'lucide-react';
-import { AppView, Language } from '../types';
+import { Bell, Box, HelpCircle, Search, Users, X } from 'lucide-react';
+import { AppView, Language, StudentProfile } from '../types';
 import { UI_COPY } from '../data/modalities';
 
 interface TopNavBarProps {
@@ -12,6 +12,8 @@ interface TopNavBarProps {
   onSearchChange: (value: string) => void;
   onOpenHelp: () => void;
   onLaunchAssignment: () => void;
+  studentProfile?: StudentProfile | null;
+  onSwitchStudent?: () => void;
 }
 
 export function TopNavBar({
@@ -23,6 +25,8 @@ export function TopNavBar({
   onSearchChange,
   onOpenHelp,
   onLaunchAssignment,
+  studentProfile,
+  onSwitchStudent,
 }: TopNavBarProps) {
   const t = UI_COPY[language];
   const [notifOpen, setNotifOpen] = useState(false);
@@ -120,6 +124,17 @@ export function TopNavBar({
           >
             {t.navAssessments}
           </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('records')}
+            className={`font-mono-label text-xs pb-1 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+              activeView === 'records'
+                ? 'text-[#8aebff] border-b-2 border-[#8aebff] font-semibold'
+                : 'text-[#bbc9cd] hover:text-[#dfe2f0]'
+            }`}
+          >
+            {t.navRecords}
+          </button>
         </nav>
 
         {/* Right: EN/BM Toggle, Notifications, Help, Profile */}
@@ -165,15 +180,15 @@ export function TopNavBar({
                       setNotifOpen(false);
                       onLaunchAssignment();
                     }}
-                    className="w-full text-left p-2.5 rounded-lg bg-[#171c25] border border-[#22d3ee]/30 hover:border-[#22d3ee] transition-colors"
+                    className="w-full text-left p-2.5 rounded-lg bg-[#171c25] border border-[#22d3ee]/30 hover:border-[#22d3ee] transition-colors cursor-pointer"
                   >
                     <p className="font-semibold text-[#8aebff]">
-                      {language === 'en' ? 'Dr. Ahmad • CT Assignment' : 'Dr. Ahmad • Tugasan CT'}
+                      {language === 'en' ? '3D Signal Chain Explorer' : 'Peneroka Rantaian Isyarat 3D'}
                     </p>
                     <p className="text-[#bbc9cd] mt-0.5">
                       {language === 'en'
-                        ? 'Complete Stage 4 Signal Chain & Quiz before Friday.'
-                        : 'Lengkapkan Rantaian Isyarat Tahap 4 & Kuiz sebelum Jumaat.'}
+                        ? 'Inspect all 9 clinical imaging modalities and interactive hardware cutaways.'
+                        : 'Periksa kesemua 9 modaliti pengimejan klinikal dan keratan rentas perkakasan interaktif.'}
                     </p>
                   </button>
                   <div className="p-2.5 rounded-lg bg-[#171c25] border border-[#3c494c]/40">
@@ -182,14 +197,28 @@ export function TopNavBar({
                     </p>
                     <p className="text-[#bbc9cd] mt-0.5">
                       {language === 'en'
-                        ? 'MRI T2-weighted lab unlocked in Parameter Lab.'
-                        : 'Makmal MRI berpemberat T2 tersedia dalam Makmal Parameter.'}
+                        ? 'Interactive labs and modality quizzes available across all 9 modules.'
+                        : 'Makmal interaktif dan kuiz modaliti tersedia untuk kesemua 9 modul.'}
                     </p>
                   </div>
                 </div>
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            aria-label={t.navRecords}
+            title={t.navRecords}
+            onClick={() => onNavigate('records')}
+            className={`lg:hidden p-2 rounded-lg transition-all duration-200 active:scale-95 cursor-pointer ${
+              activeView === 'records'
+                ? 'text-[#8aebff] bg-[#22d3ee]/15'
+                : 'text-[#bbc9cd] hover:text-[#dfe2f0] hover:bg-[#262a34]/60'
+            }`}
+          >
+            <Users className="w-5 h-5" />
+          </button>
 
           <button
             type="button"
@@ -200,12 +229,34 @@ export function TopNavBar({
             <HelpCircle className="w-5 h-5" />
           </button>
 
-          <div
-            title="UniKL BMI BMET Student Profile (Aiman)"
-            className="w-9 h-9 rounded-full bg-gradient-to-br from-[#22d3ee]/30 to-[#0566d9]/40 border border-[#8aebff]/50 flex items-center justify-center text-[#8aebff] font-mono-label text-xs font-semibold shrink-0"
+          <button
+            type="button"
+            onClick={onSwitchStudent}
+            title={
+              studentProfile
+                ? `${studentProfile.studentName} — ${
+                    language === 'en' ? 'Click to switch student' : 'Klik untuk tukar pelajar'
+                  }`
+                : 'UniKL BMI BMET Student Profile'
+            }
+            className="px-2.5 h-9 rounded-full bg-gradient-to-br from-[#22d3ee]/30 to-[#0566d9]/40 border border-[#8aebff]/50 flex items-center justify-center gap-1.5 text-[#8aebff] font-mono-label text-xs font-semibold shrink-0 cursor-pointer hover:border-[#8aebff]"
           >
-            BM
-          </div>
+            <span>
+              {studentProfile?.studentName
+                ? studentProfile.studentName
+                    .split(' ')
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase() ?? '')
+                    .join('')
+                : 'BM'}
+            </span>
+            {studentProfile?.studentName && (
+              <span className="hidden sm:inline max-w-[110px] truncate font-normal text-[#dfe2f0]">
+                {studentProfile.studentName}
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </header>

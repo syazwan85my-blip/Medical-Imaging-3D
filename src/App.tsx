@@ -1,15 +1,29 @@
 import { useEffect, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
-import { AppView, Language, ModalityId } from './types';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { AppView, Language, ModalityId, StudentProfile, StudentRecord } from './types';
 import { MODALITIES, MODALITY_MAP } from './data/modalities';
+import {
+  auth,
+  checkIsAdmin,
+  db,
+  handleFirestoreError,
+  OperationType,
+  sanitizeFirestoreId,
+} from './firebase';
 import { TopNavBar } from './components/TopNavBar';
 import { SideNavBar } from './components/SideNavBar';
 import { HomeDashboard } from './components/HomeDashboard';
 import { ModuleViewer3D } from './components/ModuleViewer3D';
 import { ParameterLab } from './components/ParameterLab';
 import { CheckUnderstanding } from './components/CheckUnderstanding';
+import { StudentNameGate } from './components/StudentNameGate';
+import { StudentRecordsModule } from './components/StudentRecordsModule';
 
 const STORAGE_KEY = 'medimaging3d_state_v1';
+const STUDENT_SESSION_KEY = 'medimaging3d_student_session_v1';
+const PENDING_QUIZ_KEY = 'medimaging3d_pending_quiz_v1';
 
 const DEFAULT_PROGRESS: Record<ModalityId, number> = MODALITIES.reduce((acc, m) => {
   acc[m.id] = m.defaultProgress;
@@ -26,6 +40,62 @@ export default function App() {
   const [rewatchBanner, setRewatchBanner] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Student check-in state (required before entering system)
+  const [activeStudent, setActiveStudent] = useState<StudentProfile | null>(() => {
+    try {
+      const saved = sessionStorage.getItem(STUDENT_SESSION_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed.studentName === 'string' && parsed.studentName.trim()) {
+          return {
+            studentName: parsed.studentName.trim().slice(0, 120),
+            studentId: typeof parsed.studentId === 'string' ? parsed.studentId.slice(0, 40) : '',
+          };
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return null;
+  });
+
+  // Firebase Auth & Admin state
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Local pending quiz scores (cached if student takes quiz before Google Auth)
+  const [pendingLocalRecords, setPendingLocalRecords] = useState<StudentRecord[]>(() => {
+    try {
+      const saved = localStorage.getItem(PENDING_QUIZ_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      const adminStatus = await checkIsAdmin(nextUser);
+      setIsAdmin(adminStatus);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PENDING_QUIZ_KEY, JSON.stringify(pendingLocalRecords));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [pendingLocalRecords]);
 
   // Hydrate persisted progress & language
   useEffect(() => {
@@ -64,6 +134,28 @@ export default function App() {
 
   const activeModality = MODALITY_MAP[selectedModalityId] || MODALITIES[2];
 
+  const handleEnterSystem = (
+    profile: StudentProfile,
+    targetView: 'dashboard' | 'records' = 'dashboard'
+  ) => {
+    setActiveStudent(profile);
+    try {
+      sessionStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(profile));
+    } catch {
+      // Ignore storage errors
+    }
+    setActiveView(targetView);
+  };
+
+  const handleSwitchStudent = () => {
+    setActiveStudent(null);
+    try {
+      sessionStorage.removeItem(STUDENT_SESSION_KEY);
+    } catch {
+      // Ignore
+    }
+  };
+
   const handleSelectModality = (id: ModalityId, stage = 1) => {
     setSelectedModalityId(id);
     setStageNumber(stage);
@@ -92,12 +184,69 @@ export default function App() {
     }));
   };
 
-  const handleQuizComplete = (modalityId: ModalityId, scorePercent: number) => {
+  const handleQuizComplete = (
+    modalityId: ModalityId,
+    scorePercent: number,
+    correctCount = 0,
+    totalQuestions = 5
+  ) => {
     if (scorePercent >= 60) {
       setProgressMap((prev) => ({
         ...prev,
         [modalityId]: Math.max(prev[modalityId] ?? 0, 100),
       }));
+    }
+
+    if (!activeStudent) return;
+
+    const clampedScore = Math.min(100, Math.max(0, Math.round(scorePercent)));
+    const clampedTotal = Math.min(100, Math.max(1, Math.round(totalQuestions)));
+    const clampedCorrect = Math.min(clampedTotal, Math.max(0, Math.round(correctCount)));
+    const keyPart = sanitizeFirestoreId(
+      activeStudent.studentId || activeStudent.studentName,
+      56
+    );
+
+    if (user && user.emailVerified) {
+      const docId = sanitizeFirestoreId(
+        `quiz_${user.uid.slice(0, 16)}_${keyPart}_${modalityId}`,
+        120
+      );
+      setDoc(doc(db, 'studentRecords', docId), {
+        studentName: activeStudent.studentName.slice(0, 120),
+        studentId: activeStudent.studentId.slice(0, 40),
+        modalityId,
+        quizScore: clampedScore,
+        totalQuestions: clampedTotal,
+        correctAnswers: clampedCorrect,
+        source: 'quiz_attempt',
+        importBatchName: 'Live Quiz Session',
+        ownerUid: user.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }).catch((err) => {
+        handleFirestoreError(err, OperationType.WRITE, `studentRecords/${docId}`);
+      });
+    } else {
+      const localId = `local_${keyPart}_${modalityId}`;
+      const nextRec: StudentRecord = {
+        id: localId,
+        studentName: activeStudent.studentName,
+        studentId: activeStudent.studentId,
+        modalityId,
+        quizScore: clampedScore,
+        totalQuestions: clampedTotal,
+        correctAnswers: clampedCorrect,
+        source: 'quiz_attempt',
+        importBatchName: 'Live Quiz Session',
+        ownerUid: 'local',
+        createdAtMs: Date.now(),
+        updatedAtMs: Date.now(),
+      };
+      setPendingLocalRecords((prev) => [
+        nextRec,
+        ...prev.filter((item) => item.id !== localId),
+      ]);
     }
   };
 
@@ -114,10 +263,20 @@ export default function App() {
     setSettingsOpen(false);
   };
 
+  if (!activeStudent) {
+    return (
+      <StudentNameGate
+        language={language}
+        onToggleLanguage={handleToggleLanguage}
+        onEnterSystem={handleEnterSystem}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#0f131d] text-[#dfe2f0] relative">
-      {/* Ambient Background Glows for Dashboard & Parameter Lab */}
-      {(activeView === 'dashboard' || activeView === 'lab') && (
+      {/* Ambient Background Glows for Dashboard, Parameter Lab & Student Records */}
+      {(activeView === 'dashboard' || activeView === 'lab' || activeView === 'records') && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
           <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#22d3ee]/10 blur-3xl" />
           <div className="absolute top-1/3 -right-32 w-96 h-96 rounded-full bg-[#0566d9]/10 blur-3xl" />
@@ -162,6 +321,8 @@ export default function App() {
             }}
             onOpenHelp={() => setHelpOpen(true)}
             onLaunchAssignment={() => handleSelectModality('ct', 4)}
+            studentProfile={activeStudent}
+            onSwitchStudent={handleSwitchStudent}
           />
           <div className="relative z-10 flex max-w-7xl mx-auto">
             <SideNavBar
@@ -181,13 +342,23 @@ export default function App() {
                 lastVisitedStage={stageNumber}
                 onSelectModality={handleSelectModality}
               />
-            ) : (
+            ) : activeView === 'lab' ? (
               <ParameterLab
                 key={selectedModalityId}
                 modalityId={selectedModalityId}
                 onSelectModality={(id) => setSelectedModalityId(id)}
                 language={language}
                 onChallengeComplete={handleChallengeComplete}
+              />
+            ) : (
+              <StudentRecordsModule
+                language={language}
+                user={user}
+                authReady={authReady}
+                isAdmin={isAdmin}
+                activeStudent={activeStudent}
+                pendingLocalRecords={pendingLocalRecords}
+                onClearPendingLocalRecords={() => setPendingLocalRecords([])}
               />
             )}
           </div>
@@ -231,8 +402,8 @@ export default function App() {
                   {language === 'en' ? 'Parameter Lab:' : 'Makmal Parameter:'}
                 </strong>{' '}
                 {language === 'en'
-                  ? 'Adjust TR, TE, and Flip Angle to observe live Bloch signal weighting (T1, T2, PD) and clinical MRI artifacts.'
-                  : 'Laraskan TR, TE, dan Sudut Flip untuk melihat pemberatan isyarat Bloch (T1, T2, PD) dan artifak MRI klinikal.'}
+                  ? 'Adjust acquisition parameters to observe live signal contrast and clinical artifacts for each imaging modality.'
+                  : 'Laraskan parameter pemerolehan untuk melihat kontras isyarat langsung dan artifak klinikal bagi setiap modaliti.'}
               </p>
               <p>
                 <strong className="text-[#F97316]">CLO2 / PLO1:</strong>{' '}
@@ -287,6 +458,22 @@ export default function App() {
                   className="px-3 py-1 rounded-md bg-[#22d3ee] text-[#001f25] font-mono-label text-xs font-semibold cursor-pointer"
                 >
                   {language === 'en' ? 'English (EN)' : 'Bahasa Melayu (BM)'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-lg bg-[#171c25] border border-[#3c494c]/40">
+                <span className="text-sm text-[#dfe2f0]">
+                  {language === 'en' ? 'Switch Student' : 'Tukar Pelajar'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSettingsOpen(false);
+                    handleSwitchStudent();
+                  }}
+                  className="px-3 py-1 rounded-md bg-[#262a34] border border-[#8aebff]/50 text-[#8aebff] font-mono-label text-xs cursor-pointer"
+                >
+                  {activeStudent.studentName}
                 </button>
               </div>
 

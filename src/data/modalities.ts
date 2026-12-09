@@ -1,4 +1,5 @@
 import { ModalityData, ModalityId, QuizQuestion, StageContent } from '../types';
+import { MODALITY_QUIZZES } from './modalityQuizzes';
 
 export const UI_COPY = {
   en: {
@@ -10,6 +11,7 @@ export const UI_COPY = {
     navLab: 'Parameter Lab',
     navAssessments: 'Assessments',
     navQuizClo: 'Quiz & CLO',
+    navRecords: 'Student Records',
     langLabel: 'Language: EN/BM',
     settings: 'Settings',
     assignmentTag: 'Class Assignment',
@@ -54,6 +56,7 @@ export const UI_COPY = {
     navLab: 'Makmal Parameter',
     navAssessments: 'Penilaian',
     navQuizClo: 'Kuiz & CLO',
+    navRecords: 'Rekod Pelajar',
     langLabel: 'Bahasa: BM/EN',
     settings: 'Tetapan',
     assignmentTag: 'Tugasan Kelas',
@@ -319,100 +322,9 @@ const MRI_QUESTIONS: QuizQuestion[] = [
   },
 ];
 
-function buildModalityQuiz(modalityId: ModalityId, titleEn: string, titleBm: string, snippetType: QuizQuestion['snippetType']): QuizQuestion[] {
+function buildModalityQuiz(modalityId: ModalityId, _titleEn: string, _titleBm: string, _snippetType: QuizQuestion['snippetType']): QuizQuestion[] {
   if (modalityId === 'mri') return MRI_QUESTIONS;
-  if (modalityId === 'ct') {
-    return [
-      {
-        id: 'ct-q1',
-        topic: { en: 'Check Understanding • Hounsfield Units', bm: 'Semak Pemahaman • Unit Hounsfield' },
-        cloTag: 'CLO2 • PLO1: Apply imaging physics principles',
-        stem: {
-          en: 'In Computed Tomography, what Hounsfield Unit (HU) value is calibrated as the reference standard for pure distilled water?',
-          bm: 'Dalam Tomografi Berkomputer (CT), apakah nilai Unit Hounsfield (HU) yang ditentukur sebagai rujukan piawai bagi air suling tulen?',
-        },
-        options: [
-          { key: 'A', title: { en: '-1000 HU', bm: '-1000 HU' }, subtitle: { en: 'Reference value for Air', bm: 'Nilai rujukan untuk Udara' } },
-          { key: 'B', title: { en: '0 HU', bm: '0 HU' }, subtitle: { en: 'μ_water calibrated baseline', bm: 'Garis dasar tertentukur μ_air' } },
-          { key: 'C', title: { en: '+400 HU', bm: '+400 HU' }, subtitle: { en: 'Typical trabecular bone', bm: 'Tulang trabekular biasa' } },
-          { key: 'D', title: { en: '+1000 HU', bm: '+1000 HU' }, subtitle: { en: 'Dense cortical bone', bm: 'Tulang kortikal padat' } },
-        ],
-        correctOption: 'B',
-        feedback: {
-          A: { title: { en: 'Not quite — -1000 HU represents Air.', bm: 'Kurang tepat — -1000 HU mewakili Udara.' }, text: { en: 'Air has negligible attenuation (μ ≈ 0), giving HU = -1000.', bm: 'Udara mempunyai pengecilan yang boleh diabaikan (μ ≈ 0).' } },
-          B: { title: { en: 'Correct!', bm: 'Betul!' }, text: { en: 'By definition HU = 1000 × (μ - μ_water) / μ_water, so pure water equals 0 HU.', bm: 'Mengikut definisi HU = 1000 × (μ - μ_air) / μ_air, jadi air tulen bersamaan 0 HU.' } },
-          C: { title: { en: 'Not quite — +400 HU corresponds to bone.', bm: 'Kurang tepat — +400 HU sepadan dengan tulang.' }, text: { en: 'Soft tissues sit near +20 to +70 HU; water is 0 HU.', bm: 'Tisu lembut berada sekitar +20 hingga +70 HU; air ialah 0 HU.' } },
-          D: { title: { en: 'Not quite — +1000 HU is dense cortical bone.', bm: 'Kurang tepat — +1000 HU ialah tulang kortikal padat.' }, text: { en: 'Water is the zero reference point on the Hounsfield scale.', bm: 'Air ialah titik rujukan sifar pada skala Hounsfield.' } },
-        },
-        rewatchStage: 3,
-        rewatchTimestamp: '00:19',
-        snippetType: 'ct_hu',
-      },
-      {
-        id: 'ct-q2',
-        topic: { en: 'Check Understanding • Helical Pitch', bm: 'Semak Pemahaman • Pic Heliks' },
-        cloTag: 'CLO2 • PLO1: Apply imaging physics principles',
-        stem: {
-          en: 'Increasing helical CT pitch from 1.0 to 1.5 (with constant mAs) has what direct effect on patient radiation dose and scan coverage?',
-          bm: 'Meningkatkan pic heliks CT daripada 1.0 kepada 1.5 (dengan mAs malar) memberi kesan langsung apakah terhadap dos radiasi pesakit?',
-        },
-        options: [
-          { key: 'A', title: { en: 'Decreases dose and speeds up coverage', bm: 'Mengurangkan dos dan mempercepatkan liputan' }, subtitle: { en: 'CTDIvol scales as 1 / pitch', bm: 'CTDIvol berkadar dengan 1 / pic' } },
-          { key: 'B', title: { en: 'Increases dose by 50%', bm: 'Meningkatkan dos sebanyak 50%' }, subtitle: { en: 'Overlapping X-ray beams', bm: 'Pertindihan alur sinar-X' } },
-          { key: 'C', title: { en: 'Doubles gantry slip-ring friction', bm: 'Menggandakan geseran gelang gelincir gantri' }, subtitle: { en: 'Mechanical resistance', bm: 'Rintangan mekanikal' } },
-          { key: 'D', title: { en: 'Eliminates beam hardening artifacts', bm: 'Menghapuskan artifak pengerasan alur' }, subtitle: { en: 'Dual-energy filtering', bm: 'Penapisan dwi-tenaga' } },
-        ],
-        correctOption: 'A',
-        feedback: {
-          A: { title: { en: 'Correct!', bm: 'Betul!' }, text: { en: 'Pitch > 1 advances the table faster than the beam width per rotation, lowering effective dose (CTDIvol / pitch).', bm: 'Pic > 1 menggerakkan meja lebih cepat daripada lebar alur setiap putaran, menurunkan dos berkesan.' } },
-          B: { title: { en: 'Not quite — pitch < 1 overlaps beams and increases dose.', bm: 'Kurang tepat — pic < 1 menindih alur dan meningkatkan dos.' }, text: { en: 'Raising pitch above 1 spreads the helical path out, reducing dose.', bm: 'Menaikkan pic melebihi 1 menjarakkan laluan heliks dan mengurangkan dos.' } },
-          C: { title: { en: 'Not quite — slip rings transfer power/data continuously.', bm: 'Kurang tepat — gelang gelincir memindahkan kuasa/data secara berterusan.' }, text: { en: 'Pitch relates table travel per rotation to total collimated beam width.', bm: 'Pic menghubungkan pergerakan meja setiap putaran dengan lebar alur terkolimat.' } },
-          D: { title: { en: 'Not quite — beam hardening depends on kVp filtration.', bm: 'Kurang tepat — pengerasan alur bergantung pada penapisan kVp.' }, text: { en: 'Bowtie filters and higher kVp mitigate beam hardening.', bm: 'Penapis bowtie dan kVp lebih tinggi mengurangkan pengerasan alur.' } },
-        },
-        rewatchStage: 4,
-        rewatchTimestamp: '00:28',
-        snippetType: 'ct_hu',
-      },
-      ...MRI_QUESTIONS.slice(2, 5).map((q, idx) => ({
-        ...q,
-        id: `ct-q${idx + 3}`,
-        snippetType: 'ct_hu' as const,
-      })),
-    ];
-  }
-
-  return [
-    {
-      id: `${modalityId}-q1`,
-      topic: { en: `Check Understanding • ${titleEn}`, bm: `Semak Pemahaman • ${titleBm}` },
-      cloTag: 'CLO2 • PLO1: Apply imaging physics principles',
-      stem: {
-        en: `Which physical mechanism forms the primary signal contrast in ${titleEn}?`,
-        bm: `Mekanisme fizikal manakah yang membentuk kontras isyarat utama dalam ${titleBm}?`,
-      },
-      options: [
-        { key: 'A', title: { en: 'Differential tissue energy interaction & attenuation/reflection', bm: 'Interaksi tenaga tisu berbeza & pengecilan/pantulan' }, subtitle: { en: 'Core modality physics principle', bm: 'Prinsip fizik teras modaliti' } },
-        { key: 'B', title: { en: 'Visible light photography through skin', bm: 'Fotografi cahaya nampak melalui kulit' }, subtitle: { en: 'Optical surface reflection', bm: 'Pantulan permukaan optik' } },
-        { key: 'C', title: { en: 'Thermal infrared skin emission', bm: 'Pemancaran inframerah terma kulit' }, subtitle: { en: 'Surface thermography', bm: 'Termografi permukaan' } },
-        { key: 'D', title: { en: 'Static electrical resistance mapping', bm: 'Pemetaan rintangan elektrik statik' }, subtitle: { en: 'Ohmic impedance only', bm: 'Impedans ohm sahaja' } },
-      ],
-      correctOption: 'A',
-      feedback: {
-        A: { title: { en: 'Correct!', bm: 'Betul!' }, text: { en: `${titleEn} exploits tissue-specific physical interactions along the signal chain to reconstruct diagnostic anatomy or function.`, bm: `${titleBm} memanfaatkan interaksi fizikal khusus tisu sepanjang rantaian isyarat untuk membina semula anatomi atau fungsi diagnostik.` } },
-        B: { title: { en: 'Not quite — visible light cannot penetrate deep organs.', bm: 'Kurang tepat — cahaya nampak tidak dapat menembusi organ dalaman.' }, text: { en: 'Clinical imaging uses X-rays, magnetic resonance, ultrasound, or nuclear photons.', bm: 'Pengimejan klinikal menggunakan sinar-X, resonans magnet, ultrabunyi atau foton nuklear.' } },
-        C: { title: { en: 'Not quite — thermography only captures surface temperature.', bm: 'Kurang tepat — termografi hanya merakam suhu permukaan.' }, text: { en: 'Review Stage 3 Physics Principle for this modality.', bm: 'Semak Tahap 3 Prinsip Fizik untuk modaliti ini.' } },
-        D: { title: { en: 'Not quite — review the signal chain in Stage 4.', bm: 'Kurang tepat — semak rantaian isyarat di Tahap 4.' }, text: { en: 'Try revisiting the 3D cutaway viewer.', bm: 'Cuba lawati semula paparan keratan rentas 3D.' } },
-      },
-      rewatchStage: 3,
-      rewatchTimestamp: '00:19',
-      snippetType,
-    },
-    ...MRI_QUESTIONS.slice(1, 5).map((q, idx) => ({
-      ...q,
-      id: `${modalityId}-q${idx + 2}`,
-      snippetType,
-    })),
-  ];
+  return MODALITY_QUIZZES[modalityId];
 }
 
 export const MODALITIES: ModalityData[] = [

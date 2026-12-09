@@ -1,0 +1,144 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'syazwan85my@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidModality(m) {
+      return m is string && m.size() <= 20 && m in ['all', 'xray', 'ct', 'mri', 'us', 'spect', 'pet', 'fluoro', 'mammo', 'dexa'];
+    }
+
+    function isValidSource(s) {
+      return s is string && s.size() <= 24 && s in ['csv_import', 'excel_import', 'quiz_attempt', 'manual'];
+    }
+
+    function isValidStudentRecord(data) {
+      return data.keys().hasAll([
+          'studentName',
+          'studentId',
+          'modalityId',
+          'quizScore',
+          'totalQuestions',
+          'correctAnswers',
+          'source',
+          'importBatchName',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'studentName',
+          'studentId',
+          'modalityId',
+          'quizScore',
+          'totalQuestions',
+          'correctAnswers',
+          'source',
+          'importBatchName',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+        data.studentId is string && data.studentId.size() <= 40 &&
+        isValidModality(data.modalityId) &&
+        data.quizScore is number && data.quizScore >= 0 && data.quizScore <= 100 &&
+        data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
+        data.correctAnswers is number && data.correctAnswers >= 0 && data.correctAnswers <= data.totalQuestions &&
+        isValidSource(data.source) &&
+        data.importBatchName is string && data.importBatchName.size() <= 120 &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidImportBatch(data) {
+      return data.keys().hasAll(['fileName', 'fileType', 'rowCount', 'uploadedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['fileName', 'fileType', 'rowCount', 'uploadedByUid', 'createdAt']) &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120 &&
+        data.fileType is string && data.fileType.size() <= 10 && data.fileType in ['csv', 'xlsx', 'xls'] &&
+        data.rowCount is number && data.rowCount >= 1 && data.rowCount <= 5000 &&
+        data.uploadedByUid is string && data.uploadedByUid.size() >= 1 && data.uploadedByUid.size() <= 128 &&
+        data.uploadedByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    match /studentRecords/{recordId} {
+      allow get: if isVerifiedUser() && isValidId(recordId) && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow list: if isVerifiedUser() && (isAdmin() || existing().ownerUid == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(recordId) &&
+        isValidStudentRecord(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || incoming().source == 'quiz_attempt');
+
+      allow update: if isVerifiedUser() &&
+        isValidId(recordId) &&
+        isValidStudentRecord(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'studentName', 'studentId', 'modalityId', 'quizScore', 'totalQuestions', 'correctAnswers', 'source', 'importBatchName', 'updatedAt'
+          ])) ||
+          (existing().ownerUid == request.auth.uid && incoming().source == 'quiz_attempt' && incoming().diff(existing()).affectedKeys().hasOnly([
+            'studentName', 'studentId', 'quizScore', 'totalQuestions', 'correctAnswers', 'source', 'importBatchName', 'updatedAt'
+          ]))
+        );
+
+      allow delete: if isAdmin() && isValidId(recordId);
+    }
+
+    match /importBatches/{batchId} {
+      allow get: if isAdmin() && isValidId(batchId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(batchId) &&
+        isValidImportBatch(incoming()) &&
+        incoming().uploadedByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(batchId);
+    }
+  }
+}
