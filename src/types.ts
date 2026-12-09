@@ -1,6 +1,6 @@
 export type Language = 'en' | 'bm';
 
-export type AppView = 'dashboard' | 'viewer' | 'lab' | 'quiz' | 'records';
+export type AppView = 'dashboard' | 'viewer' | 'lab' | 'quiz' | 'clo_quiz' | 'records';
 
 export type ModalityId =
   | 'xray'

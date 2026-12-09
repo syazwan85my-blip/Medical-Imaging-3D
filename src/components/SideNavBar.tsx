@@ -23,7 +23,7 @@ export function SideNavBar({
     { view: 'dashboard', label: t.navDashboard, Icon: LayoutDashboard },
     { view: 'viewer', label: t.navViewer, Icon: Box },
     { view: 'lab', label: t.navLab, Icon: Sliders },
-    { view: 'quiz', label: t.navQuizClo, Icon: ClipboardCheck },
+    { view: 'clo_quiz', label: t.navQuizClo, Icon: ClipboardCheck },
     { view: 'records', label: t.navRecords, Icon: Users },
   ];
 

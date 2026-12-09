@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { AppView, Language, ModalityId, StudentProfile, StudentRecord } from './types';
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  AppView,
+  Language,
+  ModalityId,
+  RecordModalityId,
+  StudentProfile,
+  StudentRecord,
+} from './types';
 import { MODALITIES, MODALITY_MAP } from './data/modalities';
 import {
   auth,
@@ -18,6 +25,7 @@ import { HomeDashboard } from './components/HomeDashboard';
 import { ModuleViewer3D } from './components/ModuleViewer3D';
 import { ParameterLab } from './components/ParameterLab';
 import { CheckUnderstanding } from './components/CheckUnderstanding';
+import { QuizCloBank } from './components/QuizCloBank';
 import { StudentNameGate } from './components/StudentNameGate';
 import { StudentRecordsModule } from './components/StudentRecordsModule';
 
@@ -185,12 +193,12 @@ export default function App() {
   };
 
   const handleQuizComplete = (
-    modalityId: ModalityId,
+    modalityId: RecordModalityId,
     scorePercent: number,
     correctCount = 0,
     totalQuestions = 5
   ) => {
-    if (scorePercent >= 60) {
+    if (modalityId !== 'all' && scorePercent >= 60) {
       setProgressMap((prev) => ({
         ...prev,
         [modalityId]: Math.max(prev[modalityId] ?? 0, 100),
@@ -206,27 +214,40 @@ export default function App() {
       activeStudent.studentId || activeStudent.studentName,
       56
     );
+    const batchLabel = modalityId === 'all' ? 'Compiled Quiz & CLO' : 'Live Quiz Session';
 
     if (user && user.emailVerified) {
       const docId = sanitizeFirestoreId(
         `quiz_${user.uid.slice(0, 16)}_${keyPart}_${modalityId}`,
         120
       );
-      setDoc(doc(db, 'studentRecords', docId), {
+      const docRef = doc(db, 'studentRecords', docId);
+      const payloadBase = {
         studentName: activeStudent.studentName.slice(0, 120),
         studentId: activeStudent.studentId.slice(0, 40),
-        modalityId,
         quizScore: clampedScore,
         totalQuestions: clampedTotal,
         correctAnswers: clampedCorrect,
-        source: 'quiz_attempt',
-        importBatchName: 'Live Quiz Session',
-        ownerUid: user.uid,
-        createdAt: serverTimestamp(),
+        source: 'quiz_attempt' as const,
+        importBatchName: batchLabel,
         updatedAt: serverTimestamp(),
-      }).catch((err) => {
-        handleFirestoreError(err, OperationType.WRITE, `studentRecords/${docId}`);
-      });
+      };
+
+      getDoc(docRef)
+        .then((snap) => {
+          if (snap.exists()) {
+            return updateDoc(docRef, payloadBase);
+          }
+          return setDoc(docRef, {
+            ...payloadBase,
+            modalityId,
+            ownerUid: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        })
+        .catch((err) => {
+          handleFirestoreError(err, OperationType.WRITE, `studentRecords/${docId}`);
+        });
     } else {
       const localId = `local_${keyPart}_${modalityId}`;
       const nextRec: StudentRecord = {
@@ -238,7 +259,7 @@ export default function App() {
         totalQuestions: clampedTotal,
         correctAnswers: clampedCorrect,
         source: 'quiz_attempt',
-        importBatchName: 'Live Quiz Session',
+        importBatchName: batchLabel,
         ownerUid: 'local',
         createdAtMs: Date.now(),
         updatedAtMs: Date.now(),
@@ -251,6 +272,17 @@ export default function App() {
   };
 
   const handleRewatchStage = (stage: number, timestamp: string) => {
+    setStageNumber(stage);
+    setRewatchBanner(`${language === 'en' ? 'Jumped to' : 'Dilompat ke'} ${timestamp}`);
+    setActiveView('viewer');
+  };
+
+  const handleJumpFromCompiledQuiz = (
+    modalityId: ModalityId,
+    stage: number,
+    timestamp: string
+  ) => {
+    setSelectedModalityId(modalityId);
     setStageNumber(stage);
     setRewatchBanner(`${language === 'en' ? 'Jumped to' : 'Dilompat ke'} ${timestamp}`);
     setActiveView('viewer');
@@ -275,8 +307,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0f131d] text-[#dfe2f0] relative">
-      {/* Ambient Background Glows for Dashboard, Parameter Lab & Student Records */}
-      {(activeView === 'dashboard' || activeView === 'lab' || activeView === 'records') && (
+      {/* Ambient Background Glows for Dashboard, Parameter Lab, Quiz & CLO & Student Records */}
+      {(activeView === 'dashboard' ||
+        activeView === 'lab' ||
+        activeView === 'clo_quiz' ||
+        activeView === 'records') && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
           <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#22d3ee]/10 blur-3xl" />
           <div className="absolute top-1/3 -right-32 w-96 h-96 rounded-full bg-[#0566d9]/10 blur-3xl" />
@@ -304,6 +339,7 @@ export default function App() {
           onBackToModule={() => setActiveView('viewer')}
           onRewatchStage={handleRewatchStage}
           onQuizComplete={handleQuizComplete}
+          onOpenCompiledQuiz={() => setActiveView('clo_quiz')}
         />
       ) : (
         <>
@@ -349,6 +385,12 @@ export default function App() {
                 onSelectModality={(id) => setSelectedModalityId(id)}
                 language={language}
                 onChallengeComplete={handleChallengeComplete}
+              />
+            ) : activeView === 'clo_quiz' ? (
+              <QuizCloBank
+                language={language}
+                onJumpToModalityStage={handleJumpFromCompiledQuiz}
+                onQuizComplete={handleQuizComplete}
               />
             ) : (
               <StudentRecordsModule

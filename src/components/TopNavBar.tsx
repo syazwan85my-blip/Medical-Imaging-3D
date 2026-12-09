@@ -115,9 +115,9 @@ export function TopNavBar({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('quiz')}
+            onClick={() => onNavigate('clo_quiz')}
             className={`font-mono-label text-xs pb-1 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
-              activeView === 'quiz'
+              activeView === 'clo_quiz' || activeView === 'quiz'
                 ? 'text-[#8aebff] border-b-2 border-[#8aebff] font-semibold'
                 : 'text-[#bbc9cd] hover:text-[#dfe2f0]'
             }`}
